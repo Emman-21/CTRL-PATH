@@ -185,20 +185,40 @@ function syncAnalyticsSnapshot(targetState: StudentState) {
 }
 
 export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [loaded] = useState(() => loadStudentData(localStorage, INITIAL_STATE));
+  const initialIsGuest =
+    typeof window !== 'undefined' ? readGuestSession(sessionStorage) : false;
+
+  const [loaded] = useState(() => {
+    const base = loadStudentData(localStorage, INITIAL_STATE);
+    if (initialIsGuest) {
+      return {
+        ...base,
+        state: {
+          ...INITIAL_STATE,
+          name: 'Guest',
+          preferences: base.state.preferences,
+        },
+      };
+    }
+    return base;
+  });
+
   const [state, setState] = useState<StudentState>(loaded.state);
   const [storageWarning, setStorageWarning] = useState(loaded.warning);
   const [authSession, setAuthSession] = useState<AuthSession | null>(() =>
-    typeof window !== 'undefined' ? readAuthSession(localStorage, sessionStorage) : null,
+    typeof window !== 'undefined' && !initialIsGuest
+      ? readAuthSession(localStorage, sessionStorage)
+      : null,
   );
-  const [isGuest, setIsGuest] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? readGuestSession(sessionStorage) : false,
-  );
+  const [isGuest, setIsGuest] = useState<boolean>(initialIsGuest);
 
-  // Flag to skip localStorage sync-effect write when persistChange or hydration already wrote manually.
   const skipNextPersist = useRef(false);
-  // Flag to prevent overwriting Supabase with initial 0% state while cloud data is still loading.
   const isHydratingCloudRef = useRef(false);
+  const isGuestRef = useRef(initialIsGuest);
+
+  useEffect(() => {
+    isGuestRef.current = isGuest;
+  }, [isGuest]);
 
   useEffect(() => {
     if (skipNextPersist.current) {
@@ -225,14 +245,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [state.achievementRecords.length, state.quizAttempts.length]);
 
-  // 1. Auto-sync to Supabase PostgreSQL + Track Analytics when state changes
+  // 1. Auto-sync to Supabase PostgreSQL + Track Analytics ONLY for signed-in users (never in Guest mode)
   const syncTimeoutRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!isSupabaseConfigured || !authSession || isHydratingCloudRef.current) return;
+    if (!isSupabaseConfigured || !authSession || isGuest || isHydratingCloudRef.current) return;
 
     if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
     syncTimeoutRef.current = window.setTimeout(() => {
-      if (isHydratingCloudRef.current) return;
+      if (isHydratingCloudRef.current || isGuestRef.current) return;
       syncStudentDataToSupabase(state);
       syncAnalyticsSnapshot(state);
     }, 600);
@@ -240,13 +260,16 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => {
       if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
     };
-  }, [state, authSession]);
+  }, [state, authSession, isGuest]);
 
   // 2. Handle Supabase Auth sessions (Google OAuth & Email/SR-Code Sign-In) and hydrate cloud progress
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
     const handleSupabaseUser = async (user: import('@supabase/supabase-js').User) => {
+      // Do not hydrate or sync account data while user is actively in Guest mode
+      if (isGuestRef.current) return;
+
       const email = (user.email || '').toLowerCase();
       if (!email.endsWith('@g.batstate-u.edu.ph')) {
         sessionStorage.setItem(
@@ -272,11 +295,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
           user.user_metadata?.name ||
           '';
 
-        // Load cloud data from student_profiles BEFORE enabling auto-sync
         const cloudState = await loadStudentDataFromSupabase(INITIAL_STATE);
 
         const resolvedName =
-          (cloudState?.name && cloudState.name !== INITIAL_STATE.name ? cloudState.name : '') ||
+          (cloudState?.name &&
+          cloudState.name !== INITIAL_STATE.name &&
+          cloudState.name !== 'Guest'
+            ? cloudState.name
+            : '') ||
           (isGoogleProvider && googleFullName ? googleFullName : '') ||
           fallbackNameFromEmail(email);
 
@@ -286,7 +312,9 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
           const mergedState: StudentState = {
             ...cloudState,
             name:
-              (!cloudState.name || cloudState.name === INITIAL_STATE.name) &&
+              (!cloudState.name ||
+                cloudState.name === INITIAL_STATE.name ||
+                cloudState.name === 'Guest') &&
               isGoogleProvider &&
               googleFullName
                 ? googleFullName.slice(0, 60)
@@ -328,6 +356,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (isGuestRef.current) return;
       const isLoginPage = window.location.pathname === '/login';
       const hasOAuthCallback =
         window.location.hash.includes('access_token') ||
@@ -340,6 +369,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        if (isGuestRef.current) return;
         if (event === 'SIGNED_IN' && session?.user) {
           await handleSupabaseUser(session.user);
         }
@@ -406,13 +436,13 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     const handleStreakSynced = () => {
-      if (isSupabaseConfigured && authSession && !isHydratingCloudRef.current) {
+      if (isSupabaseConfigured && authSession && !isGuest && !isHydratingCloudRef.current) {
         syncStudentDataToSupabase(state);
       }
     };
     window.addEventListener('ctrl_streak_synced', handleStreakSynced);
     return () => window.removeEventListener('ctrl_streak_synced', handleStreakSynced);
-  }, [state, authSession]);
+  }, [state, authSession, isGuest]);
 
   const markAlumniStoryRead = useCallback((storyId: string) => {
     if (!storyId) return;
@@ -442,7 +472,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       { type: 'profile-updated' }
     );
     const res = persistChange(nextState);
-    if (res.ok && isSupabaseConfigured && authSession) {
+    if (res.ok && isSupabaseConfigured && authSession && !isGuest) {
       void syncStudentDataToSupabase(nextState);
     }
     return res;
@@ -455,7 +485,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       profileSchemaVersion: 1,
     };
     const res = persistChange(nextState);
-    if (res.ok && isSupabaseConfigured && authSession) {
+    if (res.ok && isSupabaseConfigured && authSession && !isGuest) {
       void syncStudentDataToSupabase(nextState);
     }
     return res;
@@ -719,7 +749,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const email = params.email.trim();
     const resolvedName =
       (params.displayName || '').trim() ||
-      (state.name && state.name !== INITIAL_STATE.name
+      (state.name && state.name !== INITIAL_STATE.name && state.name !== 'Guest'
         ? state.name
         : fallbackNameFromEmail(email));
 
@@ -737,12 +767,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
     saveGuestSession(false, typeof window !== 'undefined' ? sessionStorage : undefined);
     markLuniLoginGreetPending(typeof window !== 'undefined' ? sessionStorage : undefined);
+    isGuestRef.current = false;
     setIsGuest(false);
     setAuthSession(nextSession);
 
     const shouldUpdateName =
       Boolean(params.applyProfile) ||
-      (Boolean(params.displayName?.trim()) && state.name === INITIAL_STATE.name);
+      (Boolean(params.displayName?.trim()) &&
+        (state.name === INITIAL_STATE.name || state.name === 'Guest'));
 
     const nextProfile: StudentState = {
       ...state,
@@ -770,8 +802,33 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const enterGuestSession = () => {
+    if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
+    isGuestRef.current = true;
+
+    // Clear any existing account session and localStorage so guest mode starts clean and never syncs user data
+    clearAuthSession(
+      typeof window !== 'undefined' ? localStorage : undefined,
+      typeof window !== 'undefined' ? sessionStorage : undefined,
+    );
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+
+    const guestState: StudentState = {
+      ...INITIAL_STATE,
+      name: 'Guest',
+      preferences: state.preferences,
+    };
+
+    skipNextPersist.current = true;
+    setState(guestState);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(guestState)));
+    } catch {}
+
     saveGuestSession(true, typeof window !== 'undefined' ? sessionStorage : undefined);
     markLuniLoginGreetPending(typeof window !== 'undefined' ? sessionStorage : undefined);
+    setAuthSession(null);
     setIsGuest(true);
   };
 
@@ -786,6 +843,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
+    isGuestRef.current = false;
     skipNextPersist.current = true;
     setState(INITIAL_STATE);
     setAuthSession(null);
@@ -796,14 +854,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const freshState: StudentState = {
       ...INITIAL_STATE,
       avatarUrl: '',
-      name: authSession?.displayName || INITIAL_STATE.name,
+      name: isGuest ? 'Guest' : authSession?.displayName || INITIAL_STATE.name,
       preferences: state.preferences,
     };
 
     const result = persistChange(freshState);
     if (!result.ok) return result;
 
-    if (isSupabaseConfigured && authSession) {
+    if (isSupabaseConfigured && authSession && !isGuest) {
       void removeStudentAvatar();
       void syncStudentDataToSupabase(freshState);
       syncAnalyticsSnapshot(freshState);
