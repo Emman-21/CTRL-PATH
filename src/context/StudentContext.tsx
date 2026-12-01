@@ -134,7 +134,6 @@ function syncAnalyticsSnapshot(targetState: StudentState) {
   const latestQuiz = targetState.quizAttempts[0];
   const tracks: Array<'NT' | 'BA' | 'SM'> = ['NT', 'BA', 'SM'];
 
-  // Kunin ang recommended track mula sa pinakamataas na score sa latest quiz (ntScore, baScore, smScore)
   let recommendedTrack: 'NT' | 'BA' | 'SM' | null = null;
   if (latestQuiz) {
     const scoreMap: Record<'NT' | 'BA' | 'SM', number> = {
@@ -150,7 +149,6 @@ function syncAnalyticsSnapshot(targetState: StudentState) {
     }
   }
 
-  // Kunin ang completion percentage per track mula sa studentProgress + moduleCompletions
   const computed = studentProgress(targetState) as unknown as {
     byTrack?: Partial<Record<'NT' | 'BA' | 'SM', number>>;
     trackPercentages?: Partial<Record<'NT' | 'BA' | 'SM', number>>;
@@ -196,8 +194,11 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isGuest, setIsGuest] = useState<boolean>(() =>
     typeof window !== 'undefined' ? readGuestSession(sessionStorage) : false,
   );
-  // Flag to skip the sync-effect write when persistChange already wrote manually.
+
+  // Flag to skip localStorage sync-effect write when persistChange or hydration already wrote manually.
   const skipNextPersist = useRef(false);
+  // Flag to prevent overwriting Supabase with initial 0% state while cloud data is still loading.
+  const isHydratingCloudRef = useRef(false);
 
   useEffect(() => {
     if (skipNextPersist.current) {
@@ -224,13 +225,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [state.achievementRecords.length, state.quizAttempts.length]);
 
-  // 1. Auto-sync sa Supabase PostgreSQL + Track Analytics tuwing nagbabago ang state
+  // 1. Auto-sync to Supabase PostgreSQL + Track Analytics when state changes
   const syncTimeoutRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!isSupabaseConfigured || !authSession) return;
+    if (!isSupabaseConfigured || !authSession || isHydratingCloudRef.current) return;
 
     if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
     syncTimeoutRef.current = window.setTimeout(() => {
+      if (isHydratingCloudRef.current) return;
       syncStudentDataToSupabase(state);
       syncAnalyticsSnapshot(state);
     }, 600);
@@ -240,7 +242,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [state, authSession]);
 
-  // 2. Saluhin ang Supabase Google Sign-In session pagkabalik mula sa Google OAuth redirect
+  // 2. Handle Supabase Auth sessions (Google OAuth & Email/SR-Code Sign-In) and hydrate cloud progress
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
@@ -257,65 +259,74 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return;
       }
 
-      const isGoogleProvider =
-        user.app_metadata?.provider === 'google' ||
-        Boolean(user.identities?.some((id) => id.provider === 'google'));
+      isHydratingCloudRef.current = true;
+      if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
 
-      const googleFullName =
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
-        '';
+      try {
+        const isGoogleProvider =
+          user.app_metadata?.provider === 'google' ||
+          Boolean(user.identities?.some((id) => id.provider === 'google'));
 
-      // I-load muna ang cloud data mula sa student_profiles bago i-set ang auth session
-      const cloudState = await loadStudentDataFromSupabase(INITIAL_STATE);
+        const googleFullName =
+          user.user_metadata?.full_name ||
+          user.user_metadata?.name ||
+          '';
 
-      const resolvedName =
-        (cloudState?.name && cloudState.name !== INITIAL_STATE.name ? cloudState.name : '') ||
-        (isGoogleProvider && googleFullName ? googleFullName : '') ||
-        (state.name && state.name !== INITIAL_STATE.name ? state.name : '') ||
-        fallbackNameFromEmail(email);
+        // Load cloud data from student_profiles BEFORE enabling auto-sync
+        const cloudState = await loadStudentDataFromSupabase(INITIAL_STATE);
 
-      const provider: AuthProvider =
-        user.app_metadata?.provider === 'google' ? 'google' : 'email';
+        const resolvedName =
+          (cloudState?.name && cloudState.name !== INITIAL_STATE.name ? cloudState.name : '') ||
+          (isGoogleProvider && googleFullName ? googleFullName : '') ||
+          fallbackNameFromEmail(email);
 
-      completeAuthLogin({
-        email,
-        displayName: resolvedName,
-        provider,
-        keepSignedIn: true,
-        applyProfile: false,
-      });
+        const provider: AuthProvider = isGoogleProvider ? 'google' : 'email';
 
-      if (cloudState) {
-        const mergedState: StudentState = {
-          ...cloudState,
-          name:
-            (!cloudState.name || cloudState.name === INITIAL_STATE.name) &&
-            isGoogleProvider &&
-            googleFullName
-              ? googleFullName.slice(0, 60)
-              : cloudState.name,
-        };
+        if (cloudState) {
+          const mergedState: StudentState = {
+            ...cloudState,
+            name:
+              (!cloudState.name || cloudState.name === INITIAL_STATE.name) &&
+              isGoogleProvider &&
+              googleFullName
+                ? googleFullName.slice(0, 60)
+                : cloudState.name,
+          };
 
-        setState(mergedState);
-        syncAnalyticsSnapshot(mergedState);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(mergedState)));
-        } catch {}
-      } else {
-        const initialWithGoogleName: StudentState =
-          isGoogleProvider && googleFullName
-            ? { ...state, name: googleFullName.slice(0, 60) }
-            : state;
-        if (isGoogleProvider && googleFullName) {
-          setState(initialWithGoogleName);
+          skipNextPersist.current = true;
+          setState(mergedState);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(mergedState)));
+          } catch {}
+          syncAnalyticsSnapshot(mergedState);
+        } else {
+          const freshForNewAccount: StudentState = {
+            ...INITIAL_STATE,
+            name: resolvedName.slice(0, 60),
+          };
+          skipNextPersist.current = true;
+          setState(freshForNewAccount);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(freshForNewAccount)));
+          } catch {}
+          await syncStudentDataToSupabase(freshForNewAccount);
+          syncAnalyticsSnapshot(freshForNewAccount);
         }
-        await syncStudentDataToSupabase(initialWithGoogleName);
-        syncAnalyticsSnapshot(initialWithGoogleName);
+
+        completeAuthLogin({
+          email,
+          displayName: resolvedName,
+          provider,
+          keepSignedIn: true,
+          applyProfile: false,
+        });
+      } finally {
+        window.setTimeout(() => {
+          isHydratingCloudRef.current = false;
+        }, 300);
       }
     };
 
-    // I-check kung may active session na pagka-mount (huwag mag-auto-login kung nasa /login at walang OAuth callback)
     supabase.auth.getSession().then(({ data: { session } }) => {
       const isLoginPage = window.location.pathname === '/login';
       const hasOAuthCallback =
@@ -327,7 +338,6 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     });
 
-    // Pakinggan ang SIGNED_IN event mula sa Supabase Auth
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (event === 'SIGNED_IN' && session?.user) {
@@ -344,17 +354,18 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const modulesExploredCount = progress.moduleCount;
 
   const persistChange = (next: StudentState): SaveResult => {
-    if (!loaded.canPersist) return {ok:false,message:'Browser storage is unavailable. Your edits have not been saved.'};
+    if (!loaded.canPersist) return { ok: false, message: 'Browser storage is unavailable. Your edits have not been saved.' };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(next)));
       skipNextPersist.current = true;
       setState(next);
       setStorageWarning('');
-      return {ok:true,message:'Saved on this browser.'};
+      return { ok: true, message: 'Saved on this browser.' };
     } catch {
-      return {ok:false,message:'Could not save in this browser. Your edits are still here; free browser storage and try again.'};
+      return { ok: false, message: 'Could not save in this browser. Your edits are still here; free browser storage and try again.' };
     }
   };
+
   const recordActivity = useCallback((actionDescription?: string) => {
     const res = recordStreakActivity(actionDescription);
     if (res.streakCount > 0) {
@@ -395,7 +406,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     const handleStreakSynced = () => {
-      if (isSupabaseConfigured && authSession) {
+      if (isSupabaseConfigured && authSession && !isHydratingCloudRef.current) {
         syncStudentDataToSupabase(state);
       }
     };
@@ -490,7 +501,8 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newlyUnlocked = !state.unlockedGemstones.includes(gemId);
     setState(prev => {
       if (!areAllTrackSubjectsCompleted(track, prev.moduleCompletions)) return prev;
-      return evaluateAchievements({ ...prev,
+      return evaluateAchievements({
+        ...prev,
         exploredTracks: { ...prev.exploredTracks, [track]: true },
         explorationDates: { ...prev.explorationDates, [track]: prev.explorationDates[track] || new Date().toISOString() },
         trackProgress: { ...prev.trackProgress, [track]: 100 },
@@ -509,7 +521,6 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         };
       } else {
         if (current.length >= 3) {
-          // Max 3 tracks
           return {
             ...prev,
             comparisonSelection: [current[1], current[2], track],
@@ -531,8 +542,13 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const saveTrackReflection = (track: TrackCode, reflection: Partial<import('../types').TrackReflection>): SaveResult => {
-    if(Object.values(reflection).some(value=>typeof value!=='string'||value.length>5000)) return {ok:false,message:'Use 5,000 characters or fewer for each reflection.'};
-    const nextState=evaluateAchievements({...state,reflections:{...state.reflections,[track]:{...state.reflections[track],...reflection,savedAt:new Date().toISOString()}}},{type:'reflection-saved',track});
+    if (Object.values(reflection).some(value => typeof value !== 'string' || value.length > 5000)) {
+      return { ok: false, message: 'Use 5,000 characters or fewer for each reflection.' };
+    }
+    const nextState = evaluateAchievements(
+      { ...state, reflections: { ...state.reflections, [track]: { ...state.reflections[track], ...reflection, savedAt: new Date().toISOString() } } },
+      { type: 'reflection-saved', track }
+    );
     return persistChange(nextState);
   };
 
@@ -554,19 +570,23 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const saveQuizAttempt = (attemptData: Omit<QuizAttempt, 'id' | 'date'>) => {
     recordActivity('quiz-submitted');
     const now = new Date().toISOString();
-    const newAttempt: QuizAttempt = { ...attemptData,
-      id: attemptData.submissionId || crypto.randomUUID(), submittedAt: now,
+    const newAttempt: QuizAttempt = {
+      ...attemptData,
+      id: attemptData.submissionId || crypto.randomUUID(),
+      submittedAt: now,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     };
     setState(prev => {
       if (prev.quizAttempts.some(a => a.id === newAttempt.id)) return prev;
-      return evaluateAchievements({ ...prev, quizAttempts: [newAttempt, ...prev.quizAttempts] },
-        { type: 'quiz-submitted', attemptId: newAttempt.id }, now);
+      return evaluateAchievements(
+        { ...prev, quizAttempts: [newAttempt, ...prev.quizAttempts] },
+        { type: 'quiz-submitted', attemptId: newAttempt.id },
+        now
+      );
     });
   };
 
   const saveComparison = (tracks: TrackCode[], title: string, reviewed: boolean, selectedTopic?: CompareTopicId) => {
-    // Normalize: deduplicate and sort so {NT,BA} matches {BA,NT}.
     const distinct = [...new Set(tracks.filter(t => ['NT', 'BA', 'SM'].includes(t)))].sort();
     if (!reviewed || distinct.length < 2) return;
 
@@ -580,7 +600,6 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     setState(prev => {
-      // Reject if an equivalent comparison (same set of tracks) already exists.
       const existingIndex = prev.savedComparisons.findIndex(existing => {
         const existingTracks = [...new Set(existing.tracks)].sort();
         return (
@@ -757,12 +776,18 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const signOutSession = async () => {
+    if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
     await signOutFromSupabase();
     clearAuthSession(
       typeof window !== 'undefined' ? localStorage : undefined,
       typeof window !== 'undefined' ? sessionStorage : undefined,
     );
     saveGuestSession(false, typeof window !== 'undefined' ? sessionStorage : undefined);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    skipNextPersist.current = true;
+    setState(INITIAL_STATE);
     setAuthSession(null);
     setIsGuest(false);
   };
@@ -772,13 +797,12 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...INITIAL_STATE,
       avatarUrl: '',
       name: authSession?.displayName || INITIAL_STATE.name,
-      preferences: state.preferences, // panatilihin ang theme preference
+      preferences: state.preferences,
     };
 
     const result = persistChange(freshState);
     if (!result.ok) return result;
 
-    // I-reset din ang cloud record, analytics, at uploaded avatar sa Supabase
     if (isSupabaseConfigured && authSession) {
       void removeStudentAvatar();
       void syncStudentDataToSupabase(freshState);

@@ -3,10 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useStudent } from '../context/StudentContext';
 import { NtTrackBadge, BaTrackBadge, SmTrackBadge } from '../components/shared/PixelArt';
-import {
-  fallbackNameFromEmail,
-  isValidEmail,
-} from '../utils/authSession';
+import { isValidEmail } from '../utils/authSession';
 import {
   signInWithSupabaseGoogle,
   signInWithSupabaseEmail,
@@ -43,7 +40,6 @@ export function LoginPage() {
   const {
     state,
     updatePreferences,
-    completeAuthLogin,
     enterGuestSession,
     signOutSession,
     authSession,
@@ -163,17 +159,9 @@ export function LoginPage() {
     setLiErr('');
     setBusy(true);
     try {
-      const { user } = await signInWithSupabaseEmail(fullEmail, liPw);
-      if (user) {
-        completeAuthLogin({
-          email: user.email || fullEmail,
-          displayName: user.user_metadata?.full_name || fallbackNameFromEmail(fullEmail),
-          provider: 'email',
-          keepSignedIn,
-          applyProfile: false,
-        });
-        navigate(redirectTarget, { replace: true });
-      }
+      await signInWithSupabaseEmail(fullEmail, liPw);
+      // StudentContext's onAuthStateChange('SIGNED_IN') hydrates cloudState first,
+      // then sets authSession, which triggers the useEffect redirect to redirectTarget.
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : '';
       setLiErr(
@@ -181,7 +169,6 @@ export function LoginPage() {
           ? 'Invalid SR-Code or password. If you signed in with Google before, click "Continue with BatStateU GSuite" or set a password in Settings.'
           : msg || 'Invalid SR-Code or password.'
       );
-    } finally {
       setBusy(false);
     }
   };
@@ -721,10 +708,11 @@ export function LoginPage() {
           </div>
 
           <p className="login-note">
-            Your progress, gemstones and comparisons are saved to your account.{' '}
+            Sign in with your BatStateU account to save progress permanently, or{' '}
             <button type="button" className="login-guest-link touch-target-44" onClick={handleContinueAsGuest}>
-              Continue as guest
-            </button>
+              continue as guest
+            </button>{' '}
+            (browser only).
           </p>
 
           {/* Admin Access Button (Track Analytics Only) */}
