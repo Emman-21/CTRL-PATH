@@ -78,7 +78,7 @@ export const IdentificationRenderer: React.FC<IdentificationRendererProps> = ({
               value={listValues[idx] || ''}
               onChange={(e) => handleFieldChange(idx, e.target.value)}
               onKeyDown={(e) => handleFieldKeyDown(e, idx)}
-              placeholder="Type your answer here..."
+              placeholder="Type Your Answer"
               className="flex-1 p-3 bg-[var(--surface)] dark:bg-[#0a0f1d] border-2 border-[var(--border)] dark:border-slate-700 rounded-xl text-xs sm:text-sm text-[var(--text)] dark:text-slate-100 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
             />
           </div>
@@ -105,7 +105,7 @@ export const IdentificationRenderer: React.FC<IdentificationRendererProps> = ({
           disabled={disabled}
           value={stringValue}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={question.placeholder || 'Type your answer here...'}
+          placeholder="Type Your Answer"
           className="w-full p-4 pl-4 bg-[var(--surface)] dark:bg-[#0a0f1d] border-2 border-[var(--border)] dark:border-slate-700 rounded-2xl text-xs sm:text-sm text-[var(--text)] dark:text-slate-100 focus:outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-500/30 font-semibold"
         />
       </div>
