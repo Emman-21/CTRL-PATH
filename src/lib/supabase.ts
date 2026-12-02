@@ -68,7 +68,7 @@ export async function signInWithSupabaseEmail(email: string, password: string) {
 export async function sendSupabasePasswordReset(email: string) {
   if (!isSupabaseConfigured) throw new Error('Supabase is not configured.');
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: `${window.location.origin}/login`,
+    redirectTo: `${window.location.origin}/login?mode=reset`,
   });
   if (error) throw error;
 }

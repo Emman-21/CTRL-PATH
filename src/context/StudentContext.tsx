@@ -124,11 +124,20 @@ interface StudentContextType {
     provider: AuthProvider;
     keepSignedIn: boolean;
     applyProfile?: boolean;
+    baseState?: StudentState;
   }) => void;
   signOutSession: () => Promise<void>;
 }
 
 const StudentContext = createContext<StudentContextType | undefined>(undefined);
+
+function isPasswordRecoveryUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.search.includes('mode=reset') ||
+    window.location.hash.includes('type=recovery')
+  );
+}
 
 function syncAnalyticsSnapshot(targetState: StudentState) {
   const latestQuiz = targetState.quizAttempts[0];
@@ -206,7 +215,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [state, setState] = useState<StudentState>(loaded.state);
   const [storageWarning, setStorageWarning] = useState(loaded.warning);
   const [authSession, setAuthSession] = useState<AuthSession | null>(() =>
-    typeof window !== 'undefined' && !initialIsGuest
+    typeof window !== 'undefined' && !initialIsGuest && !isPasswordRecoveryUrl()
       ? readAuthSession(localStorage, sessionStorage)
       : null,
   );
@@ -214,6 +223,8 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const skipNextPersist = useRef(false);
   const isHydratingCloudRef = useRef(false);
+  const hasHydratedCloudRef = useRef(false);
+  const handlingUserIdRef = useRef<string | null>(null);
   const isGuestRef = useRef(initialIsGuest);
 
   useEffect(() => {
@@ -245,15 +256,30 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [state.achievementRecords.length, state.quizAttempts.length]);
 
-  // 1. Auto-sync to Supabase PostgreSQL + Track Analytics ONLY for signed-in users (never in Guest mode)
+  // 1. Auto-sync to Supabase PostgreSQL + Track Analytics ONLY after cloud hydration completes
   const syncTimeoutRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!isSupabaseConfigured || !authSession || isGuest || isHydratingCloudRef.current) return;
+    if (
+      !isSupabaseConfigured ||
+      !authSession ||
+      isGuest ||
+      isHydratingCloudRef.current ||
+      !hasHydratedCloudRef.current ||
+      isPasswordRecoveryUrl()
+    ) {
+      return;
+    }
 
     if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
     syncTimeoutRef.current = window.setTimeout(() => {
-      if (isHydratingCloudRef.current || isGuestRef.current) return;
-      syncStudentDataToSupabase(state);
+      if (
+        isHydratingCloudRef.current ||
+        !hasHydratedCloudRef.current ||
+        isGuestRef.current
+      ) {
+        return;
+      }
+      void syncStudentDataToSupabase(state);
       syncAnalyticsSnapshot(state);
     }, 600);
 
@@ -262,13 +288,15 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, [state, authSession, isGuest]);
 
-  // 2. Handle Supabase Auth sessions (Google OAuth & Email/SR-Code Sign-In) and hydrate cloud progress
+  // 2. Handle Supabase Auth sessions (Google OAuth & Email/SR-Code Sign-In) and hydrate cloud progress safely
   useEffect(() => {
     if (!isSupabaseConfigured) return;
 
     const handleSupabaseUser = async (user: import('@supabase/supabase-js').User) => {
-      // Do not hydrate or sync account data while user is actively in Guest mode
-      if (isGuestRef.current) return;
+      if (isGuestRef.current || isPasswordRecoveryUrl()) return;
+
+      if (handlingUserIdRef.current === user.id) return;
+      handlingUserIdRef.current = user.id;
 
       const email = (user.email || '').toLowerCase();
       if (!email.endsWith('@g.batstate-u.edu.ph')) {
@@ -276,6 +304,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
           'ctrl_gsuite_error',
           'Only BatStateU GSuite accounts (@g.batstate-u.edu.ph) are allowed.'
         );
+        handlingUserIdRef.current = null;
         await signOutFromSupabase();
         setAuthSession(null);
         clearAuthSession(window.localStorage, window.sessionStorage);
@@ -293,6 +322,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const googleFullName =
           user.user_metadata?.full_name ||
           user.user_metadata?.name ||
+          user.user_metadata?.display_name ||
           '';
 
         const cloudState = await loadStudentDataFromSupabase(INITIAL_STATE);
@@ -304,49 +334,85 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
             ? cloudState.name
             : '') ||
           (isGoogleProvider && googleFullName ? googleFullName : '') ||
+          (googleFullName ? googleFullName : '') ||
           fallbackNameFromEmail(email);
 
         const provider: AuthProvider = isGoogleProvider ? 'google' : 'email';
+        let activeMergedState: StudentState = INITIAL_STATE;
 
         if (cloudState) {
-          const mergedState: StudentState = {
+          activeMergedState = {
+            ...INITIAL_STATE,
             ...cloudState,
             name:
               (!cloudState.name ||
                 cloudState.name === INITIAL_STATE.name ||
                 cloudState.name === 'Guest') &&
-              isGoogleProvider &&
-              googleFullName
-                ? googleFullName.slice(0, 60)
+              resolvedName
+                ? resolvedName.slice(0, 60)
                 : cloudState.name,
+            program: cloudState.program || user.user_metadata?.program || '',
+            yearLevel: cloudState.yearLevel || user.user_metadata?.year_level || '',
+            section: cloudState.section || user.user_metadata?.section || '',
           };
 
           skipNextPersist.current = true;
-          setState(mergedState);
+          setState(activeMergedState);
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(mergedState)));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(activeMergedState)));
           } catch {}
-          syncAnalyticsSnapshot(mergedState);
+          hasHydratedCloudRef.current = true;
+          syncAnalyticsSnapshot(activeMergedState);
         } else {
-          const freshForNewAccount: StudentState = {
-            ...INITIAL_STATE,
-            name: resolvedName.slice(0, 60),
-          };
-          skipNextPersist.current = true;
-          setState(freshForNewAccount);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(freshForNewAccount)));
-          } catch {}
-          await syncStudentDataToSupabase(freshForNewAccount);
-          syncAnalyticsSnapshot(freshForNewAccount);
+          const { data: existingRow, error: checkError } = await supabase
+            .from('student_profiles')
+            .select('id, state_payload')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          if (!checkError && existingRow?.state_payload) {
+            activeMergedState = {
+              ...INITIAL_STATE,
+              ...(existingRow.state_payload as Partial<StudentState>),
+            };
+            skipNextPersist.current = true;
+            setState(activeMergedState);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(activeMergedState)));
+            } catch {}
+            hasHydratedCloudRef.current = true;
+            syncAnalyticsSnapshot(activeMergedState);
+          } else if (!checkError && !existingRow) {
+            activeMergedState = {
+              ...INITIAL_STATE,
+              name: resolvedName.slice(0, 60),
+              program: (user.user_metadata?.program || '').slice(0, 100),
+              yearLevel: (user.user_metadata?.year_level || '').slice(0, 60),
+              section: (user.user_metadata?.section || '').slice(0, 40),
+            };
+            skipNextPersist.current = true;
+            setState(activeMergedState);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudent(activeMergedState)));
+            } catch {}
+            hasHydratedCloudRef.current = true;
+            await syncStudentDataToSupabase(activeMergedState);
+            syncAnalyticsSnapshot(activeMergedState);
+          } else {
+            console.warn('[CloudSync] Skipped overwriting student_profiles due to fetch error:', checkError?.message);
+          }
         }
 
         completeAuthLogin({
           email,
           displayName: resolvedName,
+          program: user.user_metadata?.program,
+          yearLevel: user.user_metadata?.year_level,
+          section: user.user_metadata?.section,
           provider,
           keepSignedIn: true,
           applyProfile: false,
+          baseState: activeMergedState,
         });
       } finally {
         window.setTimeout(() => {
@@ -356,21 +422,19 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (isGuestRef.current) return;
-      const isLoginPage = window.location.pathname === '/login';
-      const hasOAuthCallback =
-        window.location.hash.includes('access_token') ||
-        window.location.search.includes('code=');
-
-      if (session?.user && !authSession && (!isLoginPage || hasOAuthCallback)) {
-        handleSupabaseUser(session.user);
+      if (isGuestRef.current || isPasswordRecoveryUrl()) return;
+      if (session?.user) {
+        void handleSupabaseUser(session.user);
       }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (isGuestRef.current) return;
-        if (event === 'SIGNED_IN' && session?.user) {
+        if (event === 'PASSWORD_RECOVERY' || isPasswordRecoveryUrl()) {
+          return;
+        }
+        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
           await handleSupabaseUser(session.user);
         }
       },
@@ -436,8 +500,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     const handleStreakSynced = () => {
-      if (isSupabaseConfigured && authSession && !isGuest && !isHydratingCloudRef.current) {
-        syncStudentDataToSupabase(state);
+      if (
+        isSupabaseConfigured &&
+        authSession &&
+        !isGuest &&
+        !isHydratingCloudRef.current &&
+        hasHydratedCloudRef.current
+      ) {
+        void syncStudentDataToSupabase(state);
       }
     };
     window.addEventListener('ctrl_streak_synced', handleStreakSynced);
@@ -473,6 +543,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
     const res = persistChange(nextState);
     if (res.ok && isSupabaseConfigured && authSession && !isGuest) {
+      hasHydratedCloudRef.current = true;
       void syncStudentDataToSupabase(nextState);
     }
     return res;
@@ -486,6 +557,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
     const res = persistChange(nextState);
     if (res.ok && isSupabaseConfigured && authSession && !isGuest) {
+      hasHydratedCloudRef.current = true;
       void syncStudentDataToSupabase(nextState);
     }
     return res;
@@ -745,12 +817,14 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     provider: AuthProvider;
     keepSignedIn: boolean;
     applyProfile?: boolean;
+    baseState?: StudentState;
   }) => {
+    const sourceState = params.baseState ?? state;
     const email = params.email.trim();
     const resolvedName =
       (params.displayName || '').trim() ||
-      (state.name && state.name !== INITIAL_STATE.name && state.name !== 'Guest'
-        ? state.name
+      (sourceState.name && sourceState.name !== INITIAL_STATE.name && sourceState.name !== 'Guest'
+        ? sourceState.name
         : fallbackNameFromEmail(email));
 
     const nextSession: AuthSession = {
@@ -774,10 +848,10 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const shouldUpdateName =
       Boolean(params.applyProfile) ||
       (Boolean(params.displayName?.trim()) &&
-        (state.name === INITIAL_STATE.name || state.name === 'Guest'));
+        (sourceState.name === INITIAL_STATE.name || sourceState.name === 'Guest'));
 
     const nextProfile: StudentState = {
-      ...state,
+      ...sourceState,
       ...(shouldUpdateName && resolvedName ? { name: resolvedName.slice(0, 60) } : {}),
       ...(params.applyProfile && params.program !== undefined
         ? { program: params.program.trim().slice(0, 100) }
@@ -792,10 +866,10 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     if (
-      nextProfile.name !== state.name ||
-      nextProfile.program !== state.program ||
-      nextProfile.yearLevel !== state.yearLevel ||
-      nextProfile.section !== state.section
+      nextProfile.name !== sourceState.name ||
+      nextProfile.program !== sourceState.program ||
+      nextProfile.yearLevel !== sourceState.yearLevel ||
+      nextProfile.section !== sourceState.section
     ) {
       persistChange(nextProfile);
     }
@@ -804,8 +878,9 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const enterGuestSession = () => {
     if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
     isGuestRef.current = true;
+    hasHydratedCloudRef.current = false;
+    handlingUserIdRef.current = null;
 
-    // Clear any existing account session and localStorage so guest mode starts clean and never syncs user data
     clearAuthSession(
       typeof window !== 'undefined' ? localStorage : undefined,
       typeof window !== 'undefined' ? sessionStorage : undefined,
@@ -834,6 +909,8 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const signOutSession = async () => {
     if (syncTimeoutRef.current) window.clearTimeout(syncTimeoutRef.current);
+    hasHydratedCloudRef.current = false;
+    handlingUserIdRef.current = null;
     await signOutFromSupabase();
     clearAuthSession(
       typeof window !== 'undefined' ? localStorage : undefined,
@@ -862,6 +939,7 @@ export const StudentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!result.ok) return result;
 
     if (isSupabaseConfigured && authSession && !isGuest) {
+      hasHydratedCloudRef.current = true;
       void removeStudentAvatar();
       void syncStudentDataToSupabase(freshState);
       syncAnalyticsSnapshot(freshState);

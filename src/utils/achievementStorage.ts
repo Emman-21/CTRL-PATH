@@ -69,7 +69,6 @@ export function migrateStudentData(raw: unknown, defaults: StudentState): Studen
       eventRef: previous?.eventRef || (typeof item.eventRef === 'string' ? item.eventRef : undefined),
       celebrationAcknowledged: previous?.celebrationAcknowledged || item.celebrationAcknowledged !== false });
   }
-  // Numeric IDs are a read-only migration input, never a second source of truth.
   if (raw.achievementSchemaVersion !== 2 && Array.isArray(raw.unlockedGemstones)) {
     for (const old of raw.unlockedGemstones) {
       const gem = GEMSTONE_ASSETS.find(g => g.id === old || g.achievementId === old);
@@ -80,7 +79,6 @@ export function migrateStudentData(raw: unknown, defaults: StudentState): Studen
   }
   let migrated = withAchievementRecords(state, [...records.values()]);
   if (raw.achievementSchemaVersion !== 2) {
-    // Repair derived dependencies on migration only. Never replay historical celebrations.
     migrated = evaluateAchievements(migrated);
     migrated = withAchievementRecords(migrated, migrated.achievementRecords.map(r => ({ ...r,
       unlockedAt: records.has(r.id) ? r.unlockedAt : null, celebrationAcknowledged: true })));
@@ -96,7 +94,6 @@ export function loadStudentData(storage: Storage, defaults: StudentState) {
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { parsed = null; }
   const state = migrateStudentData(parsed, defaults);
-  // Preserve the exact original before rewriting a legacy, malformed, or normalized payload.
   const normalized = stableJSON(serializeStudent(state));
   if (normalized !== stableJSON(parsed)) {
     try {
@@ -113,6 +110,7 @@ export function serializeStudent(state: StudentState) {
   const { unlockedGemstones: _compatibilityProjection, ...persisted } = state;
   return persisted;
 }
+
 export async function syncStudentDataToSupabase(state: StudentState): Promise<{ ok: boolean; error?: string }> {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -121,19 +119,42 @@ export async function syncStudentDataToSupabase(state: StudentState): Promise<{ 
     const persisted = serializeStudent(state);
     const currentStreak = loadStreakState();
 
+    // Try full upsert with streak_data & updated_at first
     const { error } = await supabase
       .from('student_profiles')
-      .upsert({
-        id: user.id,
-        email: user.email ?? null,
-        state_payload: persisted,
-        streak_data: currentStreak,
-        updated_at: new Date().toISOString(),
-      });
+      .upsert(
+        {
+          id: user.id,
+          email: user.email ?? null,
+          state_payload: persisted,
+          streak_data: currentStreak,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      );
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      // Fallback if streak_data / updated_at column does not exist on student_profiles
+      const { error: fallbackError } = await supabase
+        .from('student_profiles')
+        .upsert(
+          {
+            id: user.id,
+            email: user.email ?? null,
+            state_payload: persisted,
+          },
+          { onConflict: 'id' },
+        );
+
+      if (fallbackError) {
+        console.error('[CloudSync] Failed to upsert student_profiles:', fallbackError.message);
+        return { ok: false, error: fallbackError.message };
+      }
+    }
+
     return { ok: true };
   } catch (err: any) {
+    console.error('[CloudSync] Unexpected sync error:', err?.message);
     return { ok: false, error: err?.message ?? 'Unknown sync error' };
   }
 }
@@ -143,20 +164,30 @@ export async function loadStudentDataFromSupabase(defaults: StudentState): Promi
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
 
+    // Fetch core columns first so missing optional columns (like streak_data) never break the query
     const { data, error } = await supabase
       .from('student_profiles')
-      .select('state_payload, streak_data')
+      .select('state_payload')
       .eq('id', user.id)
       .maybeSingle();
 
-    if (error || !data?.state_payload) return null;
+    if (error) {
+      console.error('[CloudSync] Failed to load student_profiles:', error.message);
+      return null;
+    }
+    if (!data?.state_payload) return null;
 
-    // Kung may saved streak_data sa Supabase, i-merge at i-restore sa localStorage
-    if (data.streak_data && typeof data.streak_data === 'object') {
-      const cloudStreak = data.streak_data as Partial<StreakState>;
+    // Optionally fetch streak_data if the column exists
+    const { data: streakRow } = await supabase
+      .from('student_profiles')
+      .select('streak_data')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (streakRow?.streak_data && typeof streakRow.streak_data === 'object') {
+      const cloudStreak = streakRow.streak_data as Partial<StreakState>;
       const localStreak = loadStreakState();
 
-      // Pagsamahin ang activeDates mula sa local at cloud para walang mawawalang araw
       const mergedDates = Array.from(
         new Set([
           ...(Array.isArray(localStreak.activeDates) ? localStreak.activeDates : []),
@@ -190,7 +221,8 @@ export async function loadStudentDataFromSupabase(defaults: StudentState): Promi
     }
 
     return migrateStudentData(data.state_payload, defaults);
-  } catch {
+  } catch (err: any) {
+    console.error('[CloudSync] Unexpected load error:', err?.message);
     return null;
   }
 }

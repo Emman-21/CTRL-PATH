@@ -5,16 +5,18 @@ import { useStudent } from '../context/StudentContext';
 import { NtTrackBadge, BaTrackBadge, SmTrackBadge } from '../components/shared/PixelArt';
 import { isValidEmail } from '../utils/authSession';
 import {
+  supabase,
   signInWithSupabaseGoogle,
   signInWithSupabaseEmail,
   signUpWithSupabaseEmail,
   sendSupabasePasswordReset,
+  updateSupabasePassword,
   verifyAdminAndFetchAnalytics,
 } from '../lib/supabase';
 import { ADMIN_PASS_SESSION_KEY } from './AdminAnalyticsPage';
 import { scrollViewportToTop } from '../utils/scrollTop';
 
-type LoginView = 'signin' | 'forgot' | 'sent' | 'signup';
+type LoginView = 'signin' | 'forgot' | 'sent' | 'signup' | 'reset';
 
 const BSU_DOMAIN = '@g.batstate-u.edu.ph';
 
@@ -47,20 +49,40 @@ export function LoginPage() {
   } = useStudent();
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const from = (location.state as { from?: string } | null)?.from;
   const redirectTarget = from && from.startsWith('/') && from !== '/login' ? from : '/';
 
-  const initialView: LoginView = searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
+  const isRecoveryUrl =
+    searchParams.get('mode') === 'reset' ||
+    (typeof window !== 'undefined' && window.location.hash.includes('type=recovery'));
+
+  const initialView: LoginView =
+    searchParams.get('mode') === 'signup'
+      ? 'signup'
+      : isRecoveryUrl
+      ? 'reset'
+      : 'signin';
   const [view, setView] = useState<LoginView>(initialView);
 
   const isSigningUpRef = useRef(false);
 
+  // Listen for Supabase PASSWORD_RECOVERY event when user lands from email link
   useEffect(() => {
-    if (authSession && !isSigningUpRef.current) {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setView('reset');
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Only redirect to dashboard when authenticated AND not in signup or password reset mode
+  useEffect(() => {
+    if (authSession && !isSigningUpRef.current && view !== 'reset' && !isRecoveryUrl) {
       navigate(redirectTarget, { replace: true });
     }
-  }, [authSession, navigate, redirectTarget]);
+  }, [authSession, navigate, redirectTarget, view, isRecoveryUrl]);
 
   useEffect(() => {
     scrollViewportToTop();
@@ -91,13 +113,22 @@ export function LoginPage() {
   const [showLiPw, setShowLiPw] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [liErr, setLiErr] = useState('');
+  const [liSuccess, setLiSuccess] = useState('');
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
 
   // Forgot password state
   const [forgotSrCode, setForgotSrCode] = useState('');
   const [forgotErr, setForgotErr] = useState('');
+  const [forgotBusy, setForgotBusy] = useState(false);
   const [resent, setResent] = useState(false);
+
+  // Set new password (recovery) state
+  const [newPw, setNewPw] = useState('');
+  const [confirmNewPw, setConfirmNewPw] = useState('');
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [resetErr, setResetErr] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
 
   // Sign up state
   const [suSrCode, setSuSrCode] = useState('');
@@ -119,6 +150,17 @@ export function LoginPage() {
       setLiErr(domainErr);
       sessionStorage.removeItem('ctrl_gsuite_error');
     }
+
+    // Handle expired/invalid recovery link errors in URL hash
+    if (typeof window !== 'undefined' && window.location.hash.includes('error_description=')) {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const desc = hashParams.get('error_description');
+      if (desc) {
+        setView('signin');
+        setLiErr(`${decodeURIComponent(desc.replace(/\+/g, ' '))}. Please click "Forgot password?" to request a new link.`);
+        window.history.replaceState(null, '', '/login');
+      }
+    }
   }, []);
 
   const toggleTheme = () => {
@@ -129,13 +171,18 @@ export function LoginPage() {
     setView('signin');
     setLiErr('');
     setForgotErr('');
+    setResetErr('');
     setSuEmailErr('');
     setSuPwErr('');
+    if (searchParams.get('mode')) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   const goForgot = () => {
     setForgotSrCode(liSrCode);
     setForgotErr('');
+    setLiSuccess('');
     setResent(false);
     setView('forgot');
   };
@@ -143,6 +190,7 @@ export function LoginPage() {
   const goSignup = () => {
     setSuEmailErr('');
     setSuPwErr('');
+    setLiSuccess('');
     setView('signup');
   };
 
@@ -157,16 +205,15 @@ export function LoginPage() {
     }
 
     setLiErr('');
+    setLiSuccess('');
     setBusy(true);
     try {
       await signInWithSupabaseEmail(fullEmail, liPw);
-      // StudentContext's onAuthStateChange('SIGNED_IN') hydrates cloudState first,
-      // then sets authSession, which triggers the useEffect redirect to redirectTarget.
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : '';
       setLiErr(
         msg.includes('Invalid login credentials')
-          ? 'Invalid SR-Code or password. If you signed in with Google before, click "Continue with BatStateU GSuite" or set a password in Settings.'
+          ? 'Invalid SR-Code or password. If you signed in with Google before, click "Continue with BatStateU GSuite" or reset your password.'
           : msg || 'Invalid SR-Code or password.'
       );
       setBusy(false);
@@ -176,6 +223,7 @@ export function LoginPage() {
   const handleGoogleSignIn = async () => {
     if (busy || googleBusy) return;
     setLiErr('');
+    setLiSuccess('');
     setGoogleBusy(true);
     try {
       await signInWithSupabaseGoogle(`${window.location.origin}/login`);
@@ -188,12 +236,14 @@ export function LoginPage() {
 
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (forgotBusy) return;
     const fullEmail = buildBsuEmail(forgotSrCode);
     if (!isValidSrCode(forgotSrCode) || !isValidEmail(fullEmail)) {
       setForgotErr('Enter a valid BatStateU SR-Code (e.g. 24-12345).');
       return;
     }
     setForgotErr('');
+    setForgotBusy(true);
     try {
       await sendSupabasePasswordReset(fullEmail);
       setResent(false);
@@ -201,6 +251,49 @@ export function LoginPage() {
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Failed to send reset link.';
       setForgotErr(msg);
+    } finally {
+      setForgotBusy(false);
+    }
+  };
+
+  const handleResetPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetBusy) return;
+
+    if (!newPw || newPw.length < 8) {
+      setResetErr('New password must be at least 8 characters.');
+      return;
+    }
+    if (newPw !== confirmNewPw) {
+      setResetErr('Passwords do not match.');
+      return;
+    }
+
+    setResetErr('');
+    setResetBusy(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Your recovery session expired. Please click "Forgot password?" to request a fresh link.');
+      }
+
+      await updateSupabasePassword(newPw);
+      await signOutSession();
+
+      setNewPw('');
+      setConfirmNewPw('');
+      setLiPw('');
+      setSearchParams({}, { replace: true });
+      if (typeof window !== 'undefined' && window.location.hash) {
+        window.history.replaceState(null, '', '/login');
+      }
+      setLiSuccess('Password updated! Sign in with your SR-Code and new password.');
+      setView('signin');
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Failed to update password.';
+      setResetErr(msg);
+    } finally {
+      setResetBusy(false);
     }
   };
 
@@ -238,6 +331,7 @@ export function LoginPage() {
       setLiErr('');
       setSuEmailErr('');
       setSuPwErr('');
+      setLiSuccess('Account created! Sign in with your SR-Code and password.');
       setView('signin');
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Could not create account.';
@@ -459,6 +553,24 @@ export function LoginPage() {
                   <p>Enter your BatStateU SR-Code to continue.</p>
                 </div>
 
+                {liSuccess && (
+                  <div
+                    role="status"
+                    style={{
+                      marginBottom: '0.85rem',
+                      padding: '0.65rem 0.85rem',
+                      borderRadius: '12px',
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
+                      background: 'rgba(16, 185, 129, 0.14)',
+                      border: '1px solid rgba(16, 185, 129, 0.38)',
+                      color: isLight ? '#047857' : '#6ee7b7',
+                    }}
+                  >
+                    {liSuccess}
+                  </div>
+                )}
+
                 <div className="login-stack">
                   <div className="login-field">
                     <label htmlFor="login-email">SR-Code (GSuite Account)</label>
@@ -591,8 +703,8 @@ export function LoginPage() {
                     )}
                   </div>
 
-                  <button type="submit" className="login-primary-btn">
-                    <span>Send reset link</span>
+                  <button type="submit" className="login-primary-btn" disabled={forgotBusy}>
+                    <span>{forgotBusy ? 'Sending link…' : 'Send reset link'}</span>
                     <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                   </button>
 
@@ -622,7 +734,15 @@ export function LoginPage() {
                   <button
                     type="button"
                     className="login-ghost-btn"
-                    onClick={() => setResent(true)}
+                    onClick={async () => {
+                      const fullEmail = buildBsuEmail(forgotSrCode);
+                      if (fullEmail) {
+                        try {
+                          await sendSupabasePasswordReset(fullEmail);
+                        } catch {}
+                      }
+                      setResent(true);
+                    }}
                   >
                     Didn&apos;t get it? Send again
                   </button>
@@ -633,6 +753,80 @@ export function LoginPage() {
                   )}
                 </div>
               </div>
+            )}
+
+            {view === 'reset' && (
+              <form noValidate onSubmit={handleResetPasswordSubmit}>
+                <div className="login-card-head">
+                  <h2>Set new password</h2>
+                  <p>Enter a new password for your CTRL+PATH GSuite account.</p>
+                </div>
+
+                <div className="login-stack">
+                  <div className="login-field">
+                    <label htmlFor="reset-new-password">New Password</label>
+                    <div className="login-pw-wrap">
+                      <input
+                        id="reset-new-password"
+                        type={showNewPw ? 'text' : 'password'}
+                        placeholder="At least 8 characters"
+                        autoComplete="new-password"
+                        value={newPw}
+                        onChange={(e) => {
+                          setNewPw(e.target.value);
+                          if (resetErr) setResetErr('');
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="login-eye-btn"
+                        aria-label={showNewPw ? 'Hide password' : 'Show password'}
+                        aria-pressed={showNewPw}
+                        onClick={() => setShowNewPw((prev) => !prev)}
+                      >
+                        {showNewPw ? (
+                          <EyeOff size={20} strokeWidth={2} aria-hidden="true" />
+                        ) : (
+                          <Eye size={20} strokeWidth={2} aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="login-field">
+                    <label htmlFor="reset-confirm-password">Confirm New Password</label>
+                    <div className="login-pw-wrap">
+                      <input
+                        id="reset-confirm-password"
+                        type={showNewPw ? 'text' : 'password'}
+                        placeholder="Re-enter your new password"
+                        autoComplete="new-password"
+                        value={confirmNewPw}
+                        onChange={(e) => {
+                          setConfirmNewPw(e.target.value);
+                          if (resetErr) setResetErr('');
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {resetErr && (
+                    <div role="alert" className="login-err login-err--tight">
+                      {resetErr}
+                    </div>
+                  )}
+
+                  <button type="submit" className="login-primary-btn" disabled={resetBusy}>
+                    <span>{resetBusy ? 'Saving password…' : 'Save new password'}</span>
+                    <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                  </button>
+
+                  <button type="button" className="login-ghost-btn" onClick={goSignin} disabled={resetBusy}>
+                    <ArrowLeft size={18} strokeWidth={2.4} aria-hidden="true" />
+                    <span>Back to sign in</span>
+                  </button>
+                </div>
+              </form>
             )}
 
             {view === 'signup' && (
