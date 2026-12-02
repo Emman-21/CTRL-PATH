@@ -117,11 +117,20 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
 
-  // Forgot password state
+  // Forgot password state (with anti-spam lock & 60s cooldown)
   const [forgotSrCode, setForgotSrCode] = useState('');
   const [forgotErr, setForgotErr] = useState('');
   const [forgotBusy, setForgotBusy] = useState(false);
   const [resent, setResent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
 
   // Set new password (recovery) state
   const [newPw, setNewPw] = useState('');
@@ -237,16 +246,19 @@ export function LoginPage() {
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (forgotBusy) return;
+
     const fullEmail = buildBsuEmail(forgotSrCode);
     if (!isValidSrCode(forgotSrCode) || !isValidEmail(fullEmail)) {
       setForgotErr('Enter a valid BatStateU SR-Code (e.g. 24-12345).');
       return;
     }
+
     setForgotErr('');
     setForgotBusy(true);
     try {
       await sendSupabasePasswordReset(fullEmail);
       setResent(false);
+      setResendCooldown(60);
       setView('sent');
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Failed to send reset link.';
@@ -374,6 +386,7 @@ export function LoginPage() {
     id: string,
     value: string,
     onChangeVal: (cleanSr: string) => void,
+    disabled = false,
   ) => (
     <div
       style={{
@@ -383,6 +396,7 @@ export function LoginPage() {
         border: '1px solid rgba(148, 163, 184, 0.28)',
         background: isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(15, 23, 42, 0.55)',
         overflow: 'hidden',
+        opacity: disabled ? 0.7 : 1,
       }}
     >
       <input
@@ -394,6 +408,7 @@ export function LoginPage() {
         spellCheck={false}
         placeholder="24-12345"
         autoComplete="username"
+        disabled={disabled}
         value={value}
         onChange={(e) => onChangeVal(sanitizeSrCode(e.target.value))}
         style={{
@@ -692,10 +707,16 @@ export function LoginPage() {
                 <div className="login-stack">
                   <div className="login-field">
                     <label htmlFor="forgot-email">SR-Code (GSuite Account)</label>
-                    {renderGsuiteInput('forgot-email', forgotSrCode, (val) => {
-                      setForgotSrCode(val);
-                      if (forgotErr) setForgotErr('');
-                    })}
+                    {renderGsuiteInput(
+                      'forgot-email',
+                      forgotSrCode,
+                      (val) => {
+                        if (forgotBusy) return;
+                        setForgotSrCode(val);
+                        if (forgotErr) setForgotErr('');
+                      },
+                      forgotBusy,
+                    )}
                     {forgotErr && (
                       <div role="alert" className="login-err">
                         {forgotErr}
@@ -703,12 +724,26 @@ export function LoginPage() {
                     )}
                   </div>
 
-                  <button type="submit" className="login-primary-btn" disabled={forgotBusy}>
-                    <span>{forgotBusy ? 'Sending link…' : 'Send reset link'}</span>
-                    <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                  <button
+                    type="submit"
+                    className="login-primary-btn"
+                    disabled={forgotBusy}
+                    aria-busy={forgotBusy}
+                    style={{
+                      opacity: forgotBusy ? 0.72 : 1,
+                      cursor: forgotBusy ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <span>{forgotBusy ? 'Sending reset link…' : 'Send reset link'}</span>
+                    {!forgotBusy && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
                   </button>
 
-                  <button type="button" className="login-ghost-btn" onClick={goSignin}>
+                  <button
+                    type="button"
+                    className="login-ghost-btn"
+                    onClick={goSignin}
+                    disabled={forgotBusy}
+                  >
                     <ArrowLeft size={18} strokeWidth={2.4} aria-hidden="true" />
                     <span>Back to sign in</span>
                   </button>
@@ -734,17 +769,32 @@ export function LoginPage() {
                   <button
                     type="button"
                     className="login-ghost-btn"
+                    disabled={forgotBusy || resendCooldown > 0}
+                    style={{
+                      opacity: forgotBusy || resendCooldown > 0 ? 0.6 : 1,
+                      cursor: forgotBusy || resendCooldown > 0 ? 'not-allowed' : 'pointer',
+                    }}
                     onClick={async () => {
+                      if (forgotBusy || resendCooldown > 0) return;
                       const fullEmail = buildBsuEmail(forgotSrCode);
-                      if (fullEmail) {
-                        try {
-                          await sendSupabasePasswordReset(fullEmail);
-                        } catch {}
+                      if (!fullEmail) return;
+                      setForgotBusy(true);
+                      try {
+                        await sendSupabasePasswordReset(fullEmail);
+                        setResent(true);
+                        setResendCooldown(60);
+                      } catch {
+                        // Keep UI calm if rate-limited
+                      } finally {
+                        setForgotBusy(false);
                       }
-                      setResent(true);
                     }}
                   >
-                    Didn&apos;t get it? Send again
+                    {forgotBusy
+                      ? 'Sending again…'
+                      : resendCooldown > 0
+                      ? `Resend available in ${resendCooldown}s`
+                      : "Didn't get it? Send again"}
                   </button>
                   {resent && (
                     <div role="status" className="login-status-note">
@@ -771,6 +821,7 @@ export function LoginPage() {
                         type={showNewPw ? 'text' : 'password'}
                         placeholder="At least 8 characters"
                         autoComplete="new-password"
+                        disabled={resetBusy}
                         value={newPw}
                         onChange={(e) => {
                           setNewPw(e.target.value);
@@ -801,6 +852,7 @@ export function LoginPage() {
                         type={showNewPw ? 'text' : 'password'}
                         placeholder="Re-enter your new password"
                         autoComplete="new-password"
+                        disabled={resetBusy}
                         value={confirmNewPw}
                         onChange={(e) => {
                           setConfirmNewPw(e.target.value);
@@ -816,9 +868,18 @@ export function LoginPage() {
                     </div>
                   )}
 
-                  <button type="submit" className="login-primary-btn" disabled={resetBusy}>
+                  <button
+                    type="submit"
+                    className="login-primary-btn"
+                    disabled={resetBusy}
+                    aria-busy={resetBusy}
+                    style={{
+                      opacity: resetBusy ? 0.72 : 1,
+                      cursor: resetBusy ? 'not-allowed' : 'pointer',
+                    }}
+                  >
                     <span>{resetBusy ? 'Saving password…' : 'Save new password'}</span>
-                    <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                    {!resetBusy && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
                   </button>
 
                   <button type="button" className="login-ghost-btn" onClick={goSignin} disabled={resetBusy}>
