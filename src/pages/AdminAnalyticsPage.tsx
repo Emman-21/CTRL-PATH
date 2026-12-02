@@ -5,24 +5,32 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  ChevronRight,
   Download,
+  Flame,
+  Gem,
+  Layers,
   Lock,
   MessageSquare,
   Moon,
   PieChart,
   RefreshCw,
+  Search,
   Sparkles,
   Sun,
   TrendingUp,
   Users,
+  X,
 } from 'lucide-react';
 import {
   verifyAdminAndFetchAnalytics,
   type AdminAnalyticsPayload,
+  type AdminStudentProfileItem,
 } from '../lib/supabase';
 import { NtTrackBadge, BaTrackBadge, SmTrackBadge } from '../components/shared/PixelArt';
 import { LuniCharacter } from '../components/luni/LuniCharacter';
 import { useStudent } from '../context/StudentContext';
+import { getAvatarOption } from '../utils/avatarOptions';
 
 export const ADMIN_PASS_SESSION_KEY = 'ctrl_admin_passcode_v1';
 
@@ -36,7 +44,7 @@ const TRACK_META: Record<
     color: 'text-blue-700 dark:text-blue-400',
     hex: '#3b82f6',
     bg: 'bg-blue-600 dark:bg-blue-500',
-    ring: 'border-blue-500/40 bg-blue-500/10',
+    ring: 'border-blue-500/40 bg-blue-500/12',
   },
   BA: {
     name: 'Business Analytics',
@@ -44,7 +52,7 @@ const TRACK_META: Record<
     color: 'text-violet-700 dark:text-violet-400',
     hex: '#10b981',
     bg: 'bg-violet-600 dark:bg-violet-500',
-    ring: 'border-emerald-500/40 bg-emerald-500/10',
+    ring: 'border-emerald-500/40 bg-emerald-500/12',
   },
   SM: {
     name: 'Service Management',
@@ -52,14 +60,61 @@ const TRACK_META: Record<
     color: 'text-green-700 dark:text-green-400',
     hex: '#f59e0b',
     bg: 'bg-green-600 dark:bg-green-500',
-    ring: 'border-amber-500/40 bg-amber-500/10',
+    ring: 'border-amber-500/40 bg-amber-500/12',
   },
+};
+
+const SPRITE_CROP_POSITION: Record<string, string> = {
+  'cool-luni': '18% 22%',
+  'guardian-luni': '50% 22%',
+  'fierce-luni': '82% 22%',
+  'cheerful-luni': '18% 76%',
+  'playful-luni': '50% 76%',
+  'peace-luni': '82% 76%',
 };
 
 function TrackLogo({ code, size = 34 }: { code: 'NT' | 'BA' | 'SM'; size?: number }) {
   if (code === 'NT') return <NtTrackBadge size={size} className="rounded-xl shrink-0" />;
   if (code === 'BA') return <BaTrackBadge size={size} className="rounded-xl shrink-0" />;
   return <SmTrackBadge size={size} className="rounded-xl shrink-0" />;
+}
+
+function StudentAvatar({ student }: { student: AdminStudentProfileItem }) {
+  const [uploadedImgFailed, setUploadedImgFailed] = useState(false);
+  const avatarOption = getAvatarOption(student.avatar_style);
+  const hasUploadedPhoto = Boolean(student.avatar_url) && !uploadedImgFailed;
+
+  if (hasUploadedPhoto) {
+    return (
+      <img
+        src={student.avatar_url}
+        alt={student.name}
+        onError={() => setUploadedImgFailed(true)}
+        className="w-12 h-12 rounded-2xl object-cover border border-indigo-400/45 shadow-md shrink-0 bg-slate-900"
+      />
+    );
+  }
+
+  return (
+    <div
+      className="w-12 h-12 rounded-2xl overflow-hidden border border-indigo-400/45 shadow-md shrink-0 bg-slate-900/90 flex items-center justify-center"
+      title={avatarOption.label}
+    >
+      <img
+        src={avatarOption.src}
+        alt={`${student.name} (${avatarOption.label})`}
+        className="w-full h-full object-cover"
+        style={
+          avatarOption.isSprite
+            ? {
+                objectPosition: SPRITE_CROP_POSITION[avatarOption.id] || '50% 22%',
+                transform: 'scale(2.15)',
+              }
+            : undefined
+        }
+      />
+    </div>
+  );
 }
 
 export function AdminAnalyticsPage() {
@@ -71,6 +126,10 @@ export function AdminAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState<'analytics' | 'feedback'>('analytics');
+
+  // Student Explorer Modal state
+  const [studentsModalOpen, setStudentsModalOpen] = useState(false);
+  const [studentQuery, setStudentQuery] = useState('');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -161,6 +220,17 @@ export function AdminAnalyticsPage() {
 
   const summary = data?.summary;
   const dailyActivity = data?.daily_activity ?? [];
+  const studentsList = data?.students ?? [];
+  const filteredStudents = studentsList.filter((s) => {
+    const q = studentQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (s.name || '').toLowerCase().includes(q) ||
+      (s.email || '').toLowerCase().includes(q) ||
+      (s.section || '').toLowerCase().includes(q)
+    );
+  });
+
   const tracks: Array<'NT' | 'BA' | 'SM'> = ['NT', 'BA', 'SM'];
 
   const topRecommended = summary
@@ -242,6 +312,24 @@ export function AdminAnalyticsPage() {
 
   return (
     <div className="relative min-h-screen bg-slate-50 text-slate-900 dark:bg-[#060a14] dark:text-slate-100 px-3 py-5 sm:px-8 sm:py-8 overflow-x-hidden">
+      {/* Custom Streak & Card Entrance Keyframes */}
+      <style>{`
+        @keyframes ctrlStreakPulse {
+          0%, 100% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.55)); }
+          50% { transform: scale(1.16) rotate(4deg); filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.85)); }
+        }
+        @keyframes ctrlStudentSlideUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .ctrl-streak-flame {
+          animation: ctrlStreakPulse 1.8s ease-in-out infinite;
+        }
+        .ctrl-student-card-enter {
+          animation: ctrlStudentSlideUp 0.28s ease-out both;
+        }
+      `}</style>
+
       {/* Background Picture + Celestial Gradient Overlay */}
       <div
         aria-hidden="true"
@@ -373,15 +461,30 @@ export function AdminAnalyticsPage() {
           <>
             {/* 4 KPI Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Card 1 */}
-              <div className="bg-white/90 dark:bg-[#0f172a]/85 backdrop-blur-md border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-lg">
+              {/* Card 1: Clickable Active BSIT Students Card */}
+              <button
+                type="button"
+                onClick={() => {
+                  setStudentQuery('');
+                  setStudentsModalOpen(true);
+                }}
+                className="group text-left bg-white/90 dark:bg-[#0f172a]/85 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 backdrop-blur-md border border-slate-200 dark:border-slate-800/90 hover:border-indigo-400 dark:hover:border-indigo-500/60 rounded-2xl p-5 shadow-lg transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
                 <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold mb-2">
                   <span>ACTIVE BSIT STUDENTS</span>
-                  <Users size={16} className="text-indigo-600 dark:text-indigo-400" />
+                  <Users size={16} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform" />
                 </div>
-                <div className="text-3xl font-black text-slate-900 dark:text-white">{summary.total_students}</div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Synced GSuite student accounts</p>
-              </div>
+                <div className="flex items-baseline justify-between">
+                  <div className="text-3xl font-black text-slate-900 dark:text-white">{summary.total_students}</div>
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                    View list
+                    <ChevronRight size={14} />
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                  Tap to inspect avatars, streaks & quiz progress
+                </p>
+              </button>
 
               {/* Card 2 */}
               <div className="bg-white/90 dark:bg-[#0f172a]/85 backdrop-blur-md border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-lg">
@@ -816,6 +919,196 @@ export function AdminAnalyticsPage() {
           </button>
         </div>
       </div>
+
+      {/* Active BSIT Students Progress Directory Modal */}
+      {studentsModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="active-students-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setStudentsModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md"
+        >
+          <div className="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-[#0f172a] border border-indigo-200 dark:border-indigo-500/35 shadow-2xl overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                  <Users size={20} />
+                </div>
+                <div>
+                  <h2
+                    id="active-students-modal-title"
+                    className="text-base sm:text-lg font-black text-slate-900 dark:text-white"
+                  >
+                    Active BSIT Students ({studentsList.length})
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Individual streak activity, CTRL Quiz attempts, gemstones & track progress
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Close student directory"
+                onClick={() => setStudentsModalOpen(false)}
+                className="p-2 rounded-xl bg-slate-200/70 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Search Filter */}
+            <div className="px-5 py-3 sm:px-6 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0f172a]">
+              <div className="relative">
+                <Search
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="text"
+                  placeholder="Search student name, SR-Code, or section…"
+                  value={studentQuery}
+                  onChange={(e) => setStudentQuery(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            {/* Student Cards Scroll Area */}
+            <div className="p-5 sm:p-6 overflow-y-auto space-y-3.5">
+              {filteredStudents.length === 0 ? (
+                <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                  {studentsList.length === 0
+                    ? 'No synced BSIT student profiles found yet.'
+                    : 'No students matched your search filter.'}
+                </div>
+              ) : (
+                filteredStudents.map((student, idx) => {
+                  const hasActiveStreak = student.streak_count > 0;
+                  const recTrack = student.latest_quiz_track;
+
+                  return (
+                    <div
+                      key={student.id}
+                      style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
+                      className="ctrl-student-card-enter p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/50 dark:hover:border-indigo-500/40 transition-colors space-y-3.5"
+                    >
+                      {/* Top Row: Avatar, Name/Email/Section + Animated Streak & Quiz Pills */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <StudentAvatar student={student} />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-black text-slate-900 dark:text-white truncate">
+                                {student.name || 'BSIT Student'}
+                              </span>
+                              {student.section && (
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                                  {student.section}
+                                </span>
+                              )}
+                              {recTrack && TRACK_META[recTrack] && (
+                                <span
+                                  className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-lg text-[11px] font-extrabold border shadow-xs ${TRACK_META[recTrack].ring} ${TRACK_META[recTrack].color}`}
+                                  title={`Best Match: ${TRACK_META[recTrack].name}`}
+                                >
+                                  <TrackLogo code={recTrack} size={18} />
+                                  <span>Best Match: {recTrack}</span>
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                              {student.email || 'GSuite Account'}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Animated Streak + Quiz Attempts + Gemstones Badges */}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {/* Animated Streak Badge */}
+                          <div
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-black ${
+                              hasActiveStreak
+                                ? 'bg-gradient-to-r from-orange-500/15 to-amber-500/15 border-orange-400/45 text-orange-700 dark:text-orange-300 shadow-sm'
+                                : 'bg-slate-200/60 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                            }`}
+                            title={`Best streak: ${student.max_streak_days} day(s)`}
+                          >
+                            <Flame
+                              size={15}
+                              className={
+                                hasActiveStreak
+                                  ? 'ctrl-streak-flame text-orange-500 fill-orange-500'
+                                  : 'text-slate-400'
+                              }
+                            />
+                            <span>{student.streak_count}d streak</span>
+                          </div>
+
+                          {/* CTRL Quiz Attempts Badge */}
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/12 border border-purple-400/35 text-purple-700 dark:text-purple-300 text-xs font-extrabold">
+                            <BookOpen size={14} />
+                            <span>
+                              {student.quiz_attempts_count}{' '}
+                              {student.quiz_attempts_count === 1 ? 'Quiz' : 'Quizzes'}
+                            </span>
+                          </div>
+
+                          {/* Gemstones & Modules Badge */}
+                          <div
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-500/12 border border-sky-400/35 text-sky-700 dark:text-sky-300 text-xs font-extrabold"
+                            title={`${student.modules_completed} module(s) completed`}
+                          >
+                            <Gem size={14} />
+                            <span>{student.gemstones_count}</span>
+                            <span className="opacity-40">·</span>
+                            <Layers size={13} />
+                            <span>{student.modules_completed}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Bottom Row: NT / BA / SM Track Progress Bars */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        {(['NT', 'BA', 'SM'] as const).map((code) => {
+                          const pct =
+                            code === 'NT'
+                              ? student.nt_progress
+                              : code === 'BA'
+                              ? student.ba_progress
+                              : student.sm_progress;
+
+                          return (
+                            <div
+                              key={code}
+                              className="p-2.5 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/90 space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between text-[11px] font-extrabold">
+                                <span className={TRACK_META[code].color}>{code}</span>
+                                <span className="text-slate-700 dark:text-slate-300">{pct}%</span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-500 ${TRACK_META[code].bg}`}
+                                  style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
