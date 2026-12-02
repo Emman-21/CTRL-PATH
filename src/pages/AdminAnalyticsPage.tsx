@@ -64,13 +64,13 @@ const TRACK_META: Record<
   },
 };
 
-const SPRITE_CROP_POSITION: Record<string, string> = {
-  'cool-luni': '18% 22%',
-  'guardian-luni': '50% 22%',
-  'fierce-luni': '82% 22%',
-  'cheerful-luni': '18% 76%',
-  'playful-luni': '50% 76%',
-  'peace-luni': '82% 76%',
+const SPRITE_BG_POSITION: Record<string, string> = {
+  'cool-luni': '0% 0%',
+  'guardian-luni': '50% 0%',
+  'fierce-luni': '100% 0%',
+  'cheerful-luni': '0% 100%',
+  'playful-luni': '50% 100%',
+  'peace-luni': '100% 100%',
 };
 
 function TrackLogo({ code, size = 34 }: { code: 'NT' | 'BA' | 'SM'; size?: number }) {
@@ -90,28 +90,38 @@ function StudentAvatar({ student }: { student: AdminStudentProfileItem }) {
         src={student.avatar_url}
         alt={student.name}
         onError={() => setUploadedImgFailed(true)}
-        className="w-12 h-12 rounded-2xl object-cover border border-indigo-400/45 shadow-md shrink-0 bg-slate-900"
+        className="w-12 h-12 rounded-2xl object-cover border border-indigo-400/50 shadow-md shrink-0 bg-slate-900"
+      />
+    );
+  }
+
+  if (avatarOption.isSprite) {
+    return (
+      <div
+        role="img"
+        aria-label={`${student.name} (${avatarOption.label})`}
+        title={avatarOption.label}
+        className="w-12 h-12 rounded-2xl border border-indigo-400/50 shadow-md shrink-0 bg-slate-900"
+        style={{
+          backgroundImage: `url('${avatarOption.src}')`,
+          backgroundSize: '300% 200%',
+          backgroundPosition: SPRITE_BG_POSITION[avatarOption.id] || '0% 0%',
+          backgroundRepeat: 'no-repeat',
+          imageRendering: 'pixelated',
+        }}
       />
     );
   }
 
   return (
     <div
-      className="w-12 h-12 rounded-2xl overflow-hidden border border-indigo-400/45 shadow-md shrink-0 bg-slate-900/90 flex items-center justify-center"
+      className="w-12 h-12 rounded-2xl overflow-hidden border border-indigo-400/50 shadow-md shrink-0 bg-slate-900"
       title={avatarOption.label}
     >
       <img
         src={avatarOption.src}
         alt={`${student.name} (${avatarOption.label})`}
         className="w-full h-full object-cover"
-        style={
-          avatarOption.isSprite
-            ? {
-                objectPosition: SPRITE_CROP_POSITION[avatarOption.id] || '50% 22%',
-                transform: 'scale(2.15)',
-              }
-            : undefined
-        }
       />
     </div>
   );
