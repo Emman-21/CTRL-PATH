@@ -34,6 +34,8 @@ import {
   ProfileStreakSummary,
 } from '../streak/ProfileStreakWidget';
 
+const PROFILE_PROGRAM = 'BSIT';
+
 export function StudentProfile({ onDirty }: { onDirty: (dirty: boolean) => void }) {
   const { state, updateProfile, updateAvatarUrl, authSession, signOutSession } = useStudent();
   const navigate = useNavigate();
@@ -390,13 +392,14 @@ export function StudentProfile({ onDirty }: { onDirty: (dirty: boolean) => void 
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            const invalid = validateProfile(draft);
+            const submittedDraft = { ...draft, program: PROFILE_PROGRAM };
+            const invalid = validateProfile(submittedDraft);
             setErrors(invalid);
             if (Object.keys(invalid).length) {
               setMessage('Please correct the highlighted fields.');
               return;
             }
-            const result = updateProfile(draft);
+            const result = updateProfile(submittedDraft);
             setMessage(result.message);
             if (result.ok) setEditing(false);
           }}
@@ -477,10 +480,11 @@ export function StudentProfile({ onDirty }: { onDirty: (dirty: boolean) => void 
                   <input
                     id={`profile-${key}`}
                     aria-labelledby={`profile-label-${key}`}
-                    value={draft[key]}
+                    value={key === 'program' ? PROFILE_PROGRAM : draft[key]}
                     maxLength={PROFILE_LIMITS[key]}
                     required={key === 'name'}
                     autoComplete={key === 'name' ? 'nickname' : 'off'}
+                    readOnly={key === 'program'}
                     onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
                     aria-invalid={!!errors[key]}
                     aria-describedby={errors[key] ? `error-${key}` : undefined}
