@@ -41,10 +41,10 @@ const TRACK_META: Record<
   NT: {
     name: 'Networking Technology',
     short: 'NT',
-    color: 'text-green-700 dark:text-green-400',
-    hex: '#10b981',
-    bg: 'bg-green-600 dark:bg-green-500',
-    ring: 'border-emerald-500/40 bg-emerald-500/12',
+    color: 'text-blue-700 dark:text-blue-400',
+    hex: '#3b82f6',
+    bg: 'bg-blue-600 dark:bg-blue-500',
+    ring: 'border-blue-500/40 bg-blue-500/12',
   },
   BA: {
     name: 'Business Analytics',
@@ -57,10 +57,10 @@ const TRACK_META: Record<
   SM: {
     name: 'Service Management',
     short: 'SM',
-    color: 'text-blue-700 dark:text-blue-400',
-    hex: '#3b82f6',
-    bg: 'bg-blue-600 dark:bg-blue-500',
-    ring: 'border-blue-500/40 bg-blue-500/12',
+    color: 'text-green-700 dark:text-green-400',
+    hex: '#10b981',
+    bg: 'bg-green-600 dark:bg-green-500',
+    ring: 'border-emerald-500/40 bg-emerald-500/12',
   },
 };
 
