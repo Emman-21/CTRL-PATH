@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
+  ChartNoAxesColumnIncreasing,
   Check,
   ChevronRight,
   Clock,
@@ -301,10 +302,7 @@ export const DashboardPage: React.FC = () => {
 
               <h1 className="text-2xl sm:text-4xl font-black text-[var(--text)] dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <span>Welcome back, Luminary!</span>
-                <Sparkles
-                  className="w-6 h-6 text-amber-400 animate-sparkle-spin shrink-0"
-                  style={{ animationDuration: '7s' }}
-                />
+                <Compass className="w-6 h-6 text-blue-600 dark:text-blue-400 shrink-0" />
               </h1>
 
               <p className="mt-2 text-sm text-[var(--text-muted)] dark:text-slate-300 leading-relaxed font-normal">
@@ -316,7 +314,7 @@ export const DashboardPage: React.FC = () => {
             <div className="bg-[var(--hero-progress-bg)] dark:bg-[#0f172a]/95 backdrop-blur-md rounded-2xl p-6 border border-[var(--hero-progress-border)] dark:border-indigo-950/80 shadow-[var(--card-shadow)] space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-[var(--text)] dark:text-slate-100 font-extrabold text-sm sm:text-base">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <ChartNoAxesColumnIncreasing className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   <span>Overall Journey Progress</span>
                 </div>
                 <span className="text-base font-black text-[var(--accent-nt-text)] dark:text-blue-400">

@@ -26,7 +26,7 @@ export function ControlCenterPage() {
   },[section]);
   const select=(next:Section)=>{if(next===section)return;if(dirty)setPending(next);else setSection(next);};
   return <div className="control-center">
-    <PageHeader title="Your Control Center" subtitle="Manage your profile, reflect on your progress, and personalize your CTRL+PATH experience." backgroundImage={BACKGROUNDS.dashboardSkyKingdom} luniPose="point" luniTitle="Make this journey your own" luniQuote="Welcome to your Control Center, Luminary! This is where you can manage your journey and make CTRL+PATH your own."/>
+    <PageHeader title="Your Control Center" subtitle="Track your daily study streak, review past quiz results, and manage your BSIT profile." backgroundImage={BACKGROUNDS.dashboardSkyKingdom} luniPose="point" luniTitle="Make this journey your own" luniQuote="Welcome to your Control Center, Luminary! This is where you can manage your journey and make CTRL+PATH your own."/>
     <div className="control-layout"><nav className="control-tabs" role="tablist" aria-label="Control Center sections" aria-orientation="vertical">{sections.map(([id,label],index)=><button key={id} role="tab" id={`control-tab-${id}`} aria-selected={section===id} aria-controls="control-panel" tabIndex={section===id?0:-1} onClick={()=>select(id)} onKeyDown={e=>{
       const keys=['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Home','End'];if(!keys.includes(e.key))return;e.preventDefault();
       const next=e.key==='Home'?0:e.key==='End'?sections.length-1:(index+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1)+sections.length)%sections.length;

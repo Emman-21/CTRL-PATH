@@ -66,7 +66,7 @@ export const Sidebar: React.FC = () => {
               <span className="font-black text-lg tracking-tight text-slate-900 dark:text-slate-100">PATH</span>
             </div>
             <div className="text-xs text-slate-400 font-medium tracking-wide">
-              Choose Your Own Path
+              Choose Your Next Move
             </div>
           </div>
         </div>

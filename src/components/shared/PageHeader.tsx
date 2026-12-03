@@ -1,7 +1,6 @@
 import React from 'react';
 import { LuniSprite } from '../luni/LuniSprite';
 import { LuniPoseKey } from '../../assets/manifest';
-import { Sparkles } from 'lucide-react';
 
 export const FEATURE_HEADER_LUNI_SIZE = 88;
 
@@ -61,7 +60,6 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           <div className="flex items-center gap-2">
             <h1 className={`${titleClassName} text-[var(--text)] dark:text-slate-100 tracking-tight flex items-center gap-2`}>
               <span>{title}</span>
-              <Sparkles className="w-5 h-5 text-amber-500 animate-sparkle-spin shrink-0" />
             </h1>
           </div>
 
