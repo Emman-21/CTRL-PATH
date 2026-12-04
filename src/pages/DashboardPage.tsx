@@ -13,7 +13,6 @@ import {
   Lightbulb,
   Lock,
   RotateCcw,
-  Sparkles,
   Trophy,
   ExternalLink,
 } from 'lucide-react';
@@ -306,7 +305,7 @@ export const DashboardPage: React.FC = () => {
               </h1>
 
               <p className="mt-2 text-sm text-[var(--text-muted)] dark:text-slate-300 leading-relaxed font-normal">
-                Every small step brings you closer to a brighter future. Let's explore your pathways and discover the specialization that suits your strengths.
+                Compare BSIT specialization tracks, complete core modules, and review your quiz match before enrollment.
               </p>
             </div>
 
@@ -421,10 +420,9 @@ export const DashboardPage: React.FC = () => {
             <div className="bg-[var(--hero-progress-bg)] dark:bg-[#0f172a]/95 backdrop-blur-md border border-[var(--border)] dark:border-indigo-900/60 rounded-2xl p-4 shadow-[var(--card-shadow)] max-w-[260px] relative text-left">
               <div className="text-xs font-black text-blue-700 dark:text-blue-300 flex items-center gap-1.5 mb-1">
                 <span>Luni's Celestial Guide</span>
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               </div>
               <p className="text-xs text-[var(--text-muted)] dark:text-slate-300 leading-relaxed font-medium">
-                "Take time to explore all three tracks before locking in your specialization!"
+                Take time to explore all three tracks before locking in your specialization!
               </p>
               <div className="hidden lg:block absolute -right-2 top-1/2 -translate-y-1/2 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-[var(--surface)] dark:border-l-[#0f172a]" />
             </div>
@@ -538,7 +536,6 @@ export const DashboardPage: React.FC = () => {
           <div className={`${topTrackStyle.cardBg} rounded-2xl p-6 shadow-[var(--card-shadow)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6`}>
             <div className="space-y-1">
               <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${topTrackStyle.badge} text-xs font-black`}>
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>Recommended For You Based On Your Assessment</span>
               </div>
               <h3 className="text-base sm:text-lg font-black text-[var(--text)] dark:text-slate-100 mt-2">
@@ -1077,7 +1074,6 @@ export const DashboardPage: React.FC = () => {
                           : 'bg-[var(--surface-2)] dark:bg-slate-800/90 text-[var(--text-muted)] dark:text-slate-300 border-[var(--border)] dark:border-slate-700/80'
                       }`}
                     >
-                      {(isEpic || isLegendary) && <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />}
                       <span>{item.gem.rarity}</span>
                     </span>
 

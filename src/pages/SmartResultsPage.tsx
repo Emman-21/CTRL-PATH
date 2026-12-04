@@ -19,7 +19,6 @@ import {
   SAMPLE_DEMO_ATTEMPT,
 } from '../utils/resultsAnalytics';
 import {
-  Sparkles,
   ArrowRight,
   RotateCcw,
   Lightbulb,
@@ -99,8 +98,8 @@ export const SmartResultsPage: React.FC = () => {
           backgroundImage={BACKGROUNDS.dashboardSkyKingdom}
           luniPose="shock"
           luniPixelated={false}
-          luniTitle="Welcome to Results, Explorer!"
-          luniQuote="Complete the 5-level CTRL Quiz adventure to generate your personalized path analytics! 🌟"
+          luniTitle="Your Track Match Breakdown"
+          luniQuote="Finish the 5-level CTRL Quiz to see how your answers align across NT, BA, and SM."
         />
 
         <ResultsScorecards analysis={null} />
@@ -117,7 +116,7 @@ export const SmartResultsPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link to="/quiz">
-              <Button variant="primary" size="lg" icon={<Sparkles className="w-5 h-5 text-amber-300" />}>
+              <Button variant="primary" size="lg">
                 Start CTRL Quiz Adventure
               </Button>
             </Link>
@@ -140,8 +139,7 @@ export const SmartResultsPage: React.FC = () => {
       {/* Sample preview notice banner if active */}
       {previewMode && (
         <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-[#241c08] border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 flex items-center justify-between text-xs font-medium">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div>
             <span>
               <strong>Sample Preview Mode:</strong> You are viewing an illustrative assessment report. Take the real quiz
               to generate your personal analytics!
@@ -166,14 +164,14 @@ export const SmartResultsPage: React.FC = () => {
       {/* Header */}
       <PageHeader
         title="Your Path Insights & Guidance"
-        subtitle="Objective diagnostic analytics from your CTRL Quiz. See where your demonstrated technical aptitude and natural curiosities resonate across the three pathways."
+        subtitle="Score breakdown from your CTRL Quiz showing which BSIT specialization matches your current skills and interests."
         titleClassName="text-3xl sm:text-4xl font-black"
         subtitleClassName="text-xs sm:text-[13px]"
         backgroundImage={BACKGROUNDS.dashboardSkyKingdom}
         luniPose="shock"
         luniPixelated={false}
-        luniTitle="Great Work, Explorer!"
-        luniQuote="These results illuminate where your knowledge currently shines brightest. Remember: you are always in the driver's seat of your future! ✨"
+        luniTitle="Quiz Complete!"
+        luniQuote="Here is how your answers scored across NT, BA, and SM. Use this breakdown as a guide when comparing tracks."
       />
 
       {/* Top Action & Attempt Selection Bar */}

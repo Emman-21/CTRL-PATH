@@ -1,10 +1,10 @@
 import React from 'react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { Card } from '../shared/Card';
 import { Button } from '../shared/Button';
 import { LuniCharacter } from '../luni/LuniCharacter';
 import { NtTrackBadge, BaTrackBadge, SmTrackBadge } from '../shared/PixelArt';
 import { QUIZ_LEVELS } from '../../data/quiz/quizLevels';
-import { Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
 
 export interface QuizIntroProps {
   attemptNumber: number;
@@ -36,7 +36,6 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
 
         {/* Chapter Header Pill */}
         <div className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-300 text-xs font-black uppercase tracking-wider mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-sparkle-spin" />
           <span>Interactive BSIT Learning Adventure</span>
         </div>
 
@@ -74,17 +73,15 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           </div>
           <div>
             <div className="text-xs font-black text-blue-700 dark:text-blue-300 flex items-center gap-1.5 mb-0.5">
-              <span>Luni's Little Reminder</span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+              <span>Before You Start... </span>
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-              Track classifications are hidden during the test so you can answer naturally based on what you
-              know and enjoy. Take your time—this test does not choose your track for you!
+              Track labels are hidden during the quiz so you can answer honestly based on your interests. Take your time. This is a guide, not a final lock-in.
             </p>
           </div>
         </div>
 
-        {/* 5-Level Journey Preview */}
+        {/* 5-Chapter Journey Preview */}
         <div className="relative z-10 mt-8 text-left">
           <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3 flex items-center justify-between">
             <span>Five Progressive Chapters:</span>
@@ -100,7 +97,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400">
-                      Level {lvl.level}
+                      Chapter {lvl.level}
                     </span>
                     <span className="text-[10px] font-semibold text-slate-400">{lvl.difficulty}</span>
                   </div>
@@ -151,7 +148,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
                 iconPosition="right"
                 className="w-full sm:w-auto"
               >
-                Begin Assessment (Level 1)
+                Begin Assessment (Chapter 1)
               </Button>
             )}
           </div>

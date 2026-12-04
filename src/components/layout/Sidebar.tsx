@@ -9,7 +9,6 @@ import {
   Users,
   Trophy,
   Settings,
-  Sparkles,
 } from 'lucide-react';
 import { BACKGROUNDS } from '../../assets/manifest';
 import { UniversityCrests } from '../shared/UniversityCrests';
@@ -120,7 +119,7 @@ export const Sidebar: React.FC = () => {
         <div className="relative z-10 text-center py-2 px-1">
           <UniversityCrests size="md" gapClassName="gap-2.5" className="mb-2 justify-center" />
           <div className="text-xs font-bold text-slate-700 dark:text-slate-200">Different Paths,</div>
-          <div className="text-xs font-extrabold text-blue-600 dark:text-blue-400">Brighter Futures ✨</div>
+          <div className="text-xs font-extrabold text-blue-600 dark:text-blue-400">Brighter Futures</div>
           <div className="mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60">
             <div
               className="flex items-center justify-center gap-1.5 text-[10px] font-semibold mb-1"

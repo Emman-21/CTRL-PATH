@@ -1,6 +1,6 @@
 import React from 'react';
 import { LuniDialogueItem } from '../../types/luni';
-import { Sparkles, X, Compass, BookOpen, GitCompare, Trophy, ArrowRight, MessageSquare } from 'lucide-react';
+import { X, Compass, BookOpen, GitCompare, Trophy, ArrowRight, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export interface LuniDialogueBubbleProps {
@@ -61,8 +61,7 @@ export const LuniDialogueBubble: React.FC<LuniDialogueBubbleProps> = ({
       <div className="relative z-10 flex items-center justify-between pb-2 mb-2 border-b border-[var(--border-subtle)] dark:border-slate-800">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-extrabold text-xs text-[var(--text)] dark:text-indigo-200 tracking-tight flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-amber-500" />
+          <span className="font-extrabold text-xs text-[var(--text)] dark:text-indigo-200 tracking-tight">
             {dialogue.title}
           </span>
         </div>

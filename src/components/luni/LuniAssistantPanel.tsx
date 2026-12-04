@@ -26,7 +26,6 @@ import {
   Search,
   Settings,
   ChevronRight,
-  Sparkles,
   HelpCircle,
   CheckCircle2,
   Send,
@@ -423,7 +422,6 @@ export const LuniAssistantPanel: React.FC<LuniAssistantPanelProps> = ({
             </button>
             <div>
               <div className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-amber-300">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>Moonstone AI Companion</span>
               </div>
               <h3 className="text-base font-black leading-tight">Ask Luni Anything</h3>
@@ -673,7 +671,6 @@ export const LuniAssistantPanel: React.FC<LuniAssistantPanelProps> = ({
               {selectedTopic && (
                 <div className="p-3.5 rounded-2xl bg-linear-to-br from-indigo-50/60 to-blue-50/40 dark:from-indigo-950/70 dark:to-slate-900 border border-indigo-100 dark:border-indigo-800/60 text-slate-800 dark:text-slate-100 animate-in fade-in duration-150">
                   <div className="flex items-start gap-2 mb-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                     <h4 className="text-xs font-black text-indigo-950 dark:text-indigo-200">{selectedTopic.question}</h4>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{selectedTopic.answer}</p>

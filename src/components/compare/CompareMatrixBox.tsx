@@ -6,7 +6,7 @@ import {
   Briefcase,
   CheckCircle2,
   Layers,
-  Sparkles,
+  NotebookPen,
   Trophy,
   Users,
   Wrench,
@@ -56,7 +56,7 @@ const TOPIC_ICON: Record<CompareTopicId, React.ComponentType<{ className?: strin
   careers: Briefcase,
   workStyle: Users,
   bestFit: CheckCircle2,
-  reflection: Sparkles,
+  reflection: NotebookPen,
 };
 
 const TRACK_COLUMN_THEME: Record<

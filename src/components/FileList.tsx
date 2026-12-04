@@ -5,7 +5,6 @@ import {
   FolderOpen,
   Folder,
   FileQuestion,
-  Sparkles,
 } from 'lucide-react';
 import { DriveFile, ViewMode } from '../types/drive';
 import { formatBytes, formatDate } from '../utils/driveUtils';

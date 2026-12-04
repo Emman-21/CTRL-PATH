@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Compass, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, Compass } from 'lucide-react';
 import { Button } from '../shared/Button';
 import { Card } from '../shared/Card';
 import { LuniSprite } from '../luni/LuniSprite';
@@ -81,8 +81,7 @@ export const DashboardNextStep: React.FC<DashboardNextStepProps> = ({ nextActivi
     </Card>
 
     <Card className="p-6 border-indigo-100 dark:border-indigo-950/80 bg-linear-to-br from-indigo-50/40 via-purple-50/30 to-[var(--surface)] dark:from-indigo-950/40 dark:via-purple-950/30 dark:to-[#0f172a] flex flex-col justify-between">
-      <div className="flex items-center gap-2 text-indigo-950 dark:text-indigo-200 font-black text-xs mb-2">
-        <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-sparkle-spin" />
+      <div className="text-indigo-950 dark:text-indigo-200 font-black text-xs mb-2">
         <span>A little reminder from Luni...</span>
       </div>
 

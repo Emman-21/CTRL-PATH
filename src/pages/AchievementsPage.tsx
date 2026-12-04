@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, ArrowDown, Gem, CheckCircle2, Clock3, Lock } from 'lucide-react';
+import { ArrowDown, Gem, CheckCircle2, Clock3, Lock } from 'lucide-react';
 import { BACKGROUNDS, GEMSTONE_ASSETS, type GemstoneAsset } from '../assets/manifest';
 import { useStudent } from '../context/StudentContext';
 import { achievementStats, CATEGORY_NAMES, filterAchievements, RARITIES } from '../utils/achievementRules';
@@ -26,7 +26,7 @@ export function AchievementsPage() {
     <section className="vault-hero">
       <img className="vault-garden" src={BACKGROUNDS.achievementsCrystalGarden} alt="" /><div className="vault-hero-shade" />
       <div className="vault-hero-copy">
-        <span className="vault-eyebrow"><Sparkles size={14} /> A collection of discoveries</span>
+        <span className="vault-eyebrow"> A collection of discoveries</span>
         <h1>The Achievement <span>Vault</span></h1>
         <p>Every gemstone tells a story of your journey. Collect, explore, and celebrate the discoveries you've made!</p>
         <a href="#gem-collection" className="vault-primary-button">View collection <ArrowDown size={16} /></a>
@@ -35,7 +35,7 @@ export function AchievementsPage() {
         <img className="vault-floating-gem gem-one" src={GEMSTONE_ASSETS[0].url} alt="" />
         <img className="vault-floating-gem gem-two" src={GEMSTONE_ASSETS[9].url} alt="" />
         <LuniSprite pose="celebrate" size={150} animate={false} staticCircle />
-        <p>Welcome to your Achievement Vault, Luminary! Every gemstone represents a step forward in your journey!</p>
+        <p>Unlock badges and collect gemstones as you finish track modules, quizzes, and daily streaks.</p>
       </div>
     </section>
     <section className="vault-overview" aria-label="Collection progress">

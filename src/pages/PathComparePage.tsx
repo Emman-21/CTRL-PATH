@@ -85,8 +85,8 @@ export const PathComparePage: React.FC = () => {
         backgroundImage={BACKGROUNDS.trackExplorerAcademy}
         luniPose="path_compare"
         luniPixelated={false}
-        luniTitle="Compare with Clarity! ✨"
-        luniQuote="Comparing tracks side by side illuminates where your strengths and interests truly align. There is no wrong choice — just the path where you will thrive! 🌙"
+        luniTitle="Side-by-Side Track Check"
+        luniQuote="Compare subjects, tools, and daily tasks across all three tracks to see which workload fits your strengths best."
       />
 
       <CompareToolbar

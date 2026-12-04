@@ -11,7 +11,7 @@ import { useCommunity } from '../../context/CommunityContext';
 import { useStudent } from '../../context/StudentContext';
 import { useLuniState } from '../../context/LuniStateContext';
 import { useLocation } from 'react-router-dom';
-import { Sparkles, MessageCircle, Minus, Volume2, VolumeX } from 'lucide-react';
+import { MessageCircle, Minus, Volume2, VolumeX } from 'lucide-react';
 import {
   LUNI_GREET_DELAY_MS,
   consumeLuniLoginGreetPending,
@@ -107,7 +107,7 @@ export const LuniAssistantWidget: React.FC<{ docked?: boolean }> = ({ docked = f
       return {
         ...ROUTE_DIALOGUES['/alumni'],
         message: stories.length
-          ? "Everyone's journey is different, Luminary! Let's learn from the experiences of those who came before us."
+          ? "See how BatStateU graduates applied their specialization in real IT roles after graduation."
           : ROUTE_DIALOGUES['/alumni'].message,
       };
     }
@@ -390,7 +390,6 @@ export const LuniAssistantWidget: React.FC<{ docked?: boolean }> = ({ docked = f
                   AI Mentor
                 </div>
               </div>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-sparkle-spin" />
             </button>
           ) : (
             <div className="flex flex-col items-end group">

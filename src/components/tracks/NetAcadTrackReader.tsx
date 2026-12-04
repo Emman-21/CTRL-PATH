@@ -10,7 +10,6 @@ import {
   Layers,
   ArrowRight,
   ArrowLeft,
-  Sparkles,
   Award,
   Maximize2,
   Minimize2,
@@ -930,7 +929,6 @@ export const NetAcadTrackReader: React.FC<NetAcadTrackReaderProps> = ({
                 : 'border-slate-800/80 bg-[#080d1a] text-slate-400'
             }`}
           >
-            <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-amber-500' : 'text-amber-400'}`} />
             <span className="leading-snug">
               Reading continuously updates your live progress. 100% scroll depth verifies mastery!
             </span>

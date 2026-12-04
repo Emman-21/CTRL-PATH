@@ -299,3 +299,46 @@ export async function verifyAdminAndFetchAnalytics(
   }
   return data as AdminAnalyticsPayload;
 }
+
+export interface AdminStudentQuizAttempt {
+  id: string;
+  date?: string;
+  recommendedTrack?: 'NT' | 'BA' | 'SM';
+  ntScore?: number;
+  baScore?: number;
+  smScore?: number;
+}
+
+export interface AdminStudentProfileItem {
+  id: string;
+  email: string | null;
+  name: string;
+  section: string;
+  year_level: string;
+  avatar_url: string;
+  avatar_style: string;
+  streak_count: number;
+  max_streak_days: number;
+  quiz_attempts_count: number;
+  latest_quiz_track: 'NT' | 'BA' | 'SM' | null;
+  gemstones_count: number;
+  modules_completed: number;
+  nt_progress: number;
+  ba_progress: number;
+  sm_progress: number;
+  updated_at: string | null;
+}
+
+export interface AdminAnalyticsPayload {
+  summary: {
+    total_students: number;
+    total_quiz_attempts: number;
+    undecided_students: number;
+    recommended_counts: { NT: number; BA: number; SM: number };
+    chosen_counts: { NT: number; BA: number; SM: number };
+    avg_progress: { NT: number; BA: number; SM: number };
+  };
+  daily_activity: AdminDailyActivityPoint[];
+  feedback: AdminFeedbackItem[];
+  students?: AdminStudentProfileItem[];
+}

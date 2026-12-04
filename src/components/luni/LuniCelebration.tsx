@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { LuniCharacter } from './LuniCharacter';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useStudent } from '../../context/StudentContext';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
@@ -91,7 +91,6 @@ export const LuniCelebration: React.FC<LuniCelebrationProps> = ({
 
         {/* Badge & Title */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-950/50 dark:border-amber-800/70 dark:text-amber-200 text-xs font-black uppercase tracking-wider mb-2">
-          <Sparkles className="w-3.5 h-3.5" />
           <span>{title}</span>
         </div>
 

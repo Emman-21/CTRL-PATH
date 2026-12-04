@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { LuniSprite } from '../luni/LuniSprite';
 import { Card } from '../shared/Card';
 import type { DetailedResultsAnalysis } from '../../utils/resultsAnalytics';
@@ -61,8 +61,7 @@ export const ResultsSpotlight: React.FC<ResultsSpotlightProps> = ({ analysis }) 
             {analysis.spotlightNarrative}
           </p>
 
-          <div className="p-3.5 rounded-xl bg-[var(--surface-95)] dark:bg-[#0b1222]/90! border border-[var(--border)] dark:border-slate-800/90! text-xs text-[var(--text-muted)] dark:text-slate-300 flex items-start gap-2.5 shadow-2xs">
-            <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-[var(--surface-95)] dark:bg-[#0b1222]/90! border border-[var(--border)] dark:border-slate-800/90! text-xs text-[var(--text-muted)] dark:text-slate-300 shadow-2xs">
             <span>
               <strong>Academic Independence Notice:</strong> CTRL+PATH is designed to inform, illuminate, and empower your
               academic exploration at Batangas State University. It does not enforce or restrict your track enrollment.

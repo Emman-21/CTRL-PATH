@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { X, Flame, Check, Sparkles } from 'lucide-react';
+import { X, Flame, Check } from 'lucide-react';
 import {
   type StreakCelebrationDetail,
   getCurrentWeekDays,
@@ -336,9 +336,8 @@ export const StreakCelebrationModal: React.FC = () => {
 
           {/* Headline & Encouraging Text */}
           <div className="space-y-1.5 mt-2">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center justify-center gap-1.5">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight flex items-center justify-center">
               <span>{detail.headline}</span>
-              {detail.isMilestone && <Sparkles className="w-5 h-5 text-amber-500 animate-sparkle-spin" />}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed max-w-xs">
               {detail.subtext}

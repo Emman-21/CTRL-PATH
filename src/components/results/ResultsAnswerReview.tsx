@@ -103,7 +103,7 @@ export const ResultsAnswerReview: React.FC<ResultsAnswerReviewProps> = ({
             <div
               className="flex flex-wrap items-center gap-2 md:gap-1 bg-slate-100 dark:bg-[#131d33] border border-transparent dark:border-slate-800 p-1 rounded-xl text-xs font-bold"
               role="group"
-              aria-label="Filter answer review by level"
+              aria-label="Filter answer review by chapter"
             >
               {([1, 2, 3, 4, 5] as const).map((lvl) => (
                 <button
@@ -117,7 +117,7 @@ export const ResultsAnswerReview: React.FC<ResultsAnswerReviewProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
-                  {`L${lvl}`}
+                  {`Chapter ${lvl}`}
                 </button>
               ))}
             </div>
@@ -207,7 +207,7 @@ export const ResultsAnswerReview: React.FC<ResultsAnswerReviewProps> = ({
                           <div className="flex flex-wrap items-center gap-2 mb-1.5">
                             <TrackBadge code={item.question.track} size="sm" />
                             <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-transparent dark:border-slate-700/70">
-                              Level {item.question.level} · {item.question.type.replace('_', ' ')}
+                              Chapter {item.question.level} · {item.question.type.replace('_', ' ')}
                             </span>
                           </div>
                           <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">

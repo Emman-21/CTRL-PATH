@@ -497,7 +497,7 @@ export function LoginPage() {
             </div>
           </Link>
 
-          <div className="login-eyebrow">✨ BSIT ACADEMIC PATHWAYS</div>
+          <div className="login-eyebrow">BSIT ACADEMIC PATHWAYS</div>
           <h1>
             Different Paths,
             <br />
@@ -536,7 +536,7 @@ export function LoginPage() {
             <img src="/assets/login/luni-wink.png" alt="Luni, the CTRL+PATH guide, winking" />
           </div>
           <div className="login-lunibub">
-            <div className="login-lunibub-title">Luni&apos;s Celestial Guide ✨</div>
+            <div className="login-lunibub-title">Luni&apos;s Celestial Guide</div>
             <div className="login-lunibub-copy">
               Welcome back, Luminary! Your journey is waiting.
             </div>

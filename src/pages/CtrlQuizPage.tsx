@@ -613,7 +613,7 @@ export const CtrlQuizPage: React.FC = () => {
                   {isLastQuestionInChapter
                     ? currentLevelNum === 5
                       ? 'Submit Assessment'
-                      : `Complete Level ${currentLevelNum}`
+                      : `Complete Chapter ${currentLevelNum}`
                     : 'Next Question'}
                 </Button>
               </div>

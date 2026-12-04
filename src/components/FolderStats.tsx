@@ -1,5 +1,5 @@
 import React from 'react';
-import { Folder, FileText, HardDrive, Sparkles } from 'lucide-react';
+import { Folder, FileText, HardDrive } from 'lucide-react';
 import { DriveFile, FolderInfo } from '../types/drive';
 import { formatBytes } from '../utils/driveUtils';
 

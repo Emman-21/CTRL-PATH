@@ -52,8 +52,7 @@ export const ResultsScorecards: React.FC<ResultsScorecardsProps> = ({ analysis }
             </span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-            Demonstrates aptitude in physical & logical network design, IP routing, packet inspection,
-            and defense-in-depth infrastructure protocols.
+            Covers network design, IP routing, packet analysis, and infrastructure security.
           </p>
           <div className="flex items-center justify-center py-2 bg-blue-50/40 dark:border dark:border-blue-900/40 rounded-xl mb-3">
             <NtPixelArt size="sm" />
@@ -95,8 +94,7 @@ export const ResultsScorecards: React.FC<ResultsScorecardsProps> = ({ analysis }
             </span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-            Demonstrates aptitude in data warehousing, relational SQL queries, trend modeling,
-            and translating quantitative patterns into business insights.
+            Focuses on data warehousing, SQL queries, trend analysis, and business reporting.
           </p>
           <div className="flex items-center justify-center py-2 bg-purple-50/40 dark:border dark:border-purple-900/40 rounded-xl mb-3">
             <BaPixelArt size="sm" />
@@ -138,8 +136,7 @@ export const ResultsScorecards: React.FC<ResultsScorecardsProps> = ({ analysis }
             </span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-            Demonstrates aptitude in ITIL service lifecycles, incident escalation workflows, SLA agreements,
-            and stakeholder empathy in enterprise service delivery.
+            Covers ITIL service lifecycles, incident handling, SLAs, and enterprise IT operations.
           </p>
           <div className="flex items-center justify-center py-2 bg-emerald-50/40 dark:border dark:border-emerald-900/40 rounded-xl mb-3">
             <SmPixelArt size="sm" />

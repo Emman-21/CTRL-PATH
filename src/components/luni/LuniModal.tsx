@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { LuniSprite } from './LuniSprite';
 import { LuniPoseKey, BACKGROUNDS } from '../../assets/manifest';
-import { X, Sparkles, Compass, BookOpen, Clock, HelpCircle, CheckCircle2 } from 'lucide-react';
+import { X, Compass, BookOpen, Clock, HelpCircle, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
@@ -73,9 +73,8 @@ export const LuniModal: React.FC<LuniModalProps> = ({ isOpen, onClose }) => {
               <LuniSprite pose={selectedMood} size={110} animate glow />
             </div>
             <div className="bg-[var(--surface-95)] dark:bg-[#0f172a]/95 text-[var(--text)] dark:text-slate-100 rounded-2xl p-4 shadow-lg backdrop-blur-md max-w-md border border-[var(--border)] dark:border-indigo-900/60">
-              <div className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-extrabold text-base mb-1">
+              <div className="text-blue-700 dark:text-blue-300 font-extrabold text-base mb-1">
                 <span>Meet Luni, Your Moonstone Guide</span>
-                <Sparkles className="w-4 h-4 text-amber-500 animate-sparkle-spin" />
               </div>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Hi there! I'm Luni, your guidance companion. I'll be with you throughout your journey,
@@ -89,8 +88,7 @@ export const LuniModal: React.FC<LuniModalProps> = ({ isOpen, onClose }) => {
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Quick Actions */}
           <div>
-            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-amber-500" />
+            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">
               How would you like to start?
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -151,8 +149,7 @@ export const LuniModal: React.FC<LuniModalProps> = ({ isOpen, onClose }) => {
 
           {/* Quick Questions and answers */}
           <div>
-            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">
               Frequently Asked Guidance
             </h4>
             <div className="space-y-2">
@@ -180,8 +177,7 @@ export const LuniModal: React.FC<LuniModalProps> = ({ isOpen, onClose }) => {
 
           {/* Luni's Little Moods Gallery */}
           <div>
-            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-2">
-              <Sparkles className="w-4 h-4 text-violet-500 dark:text-violet-400" />
+            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-2">
               Luni's Moods (Click to preview pose)
             </h4>
             <div className="grid grid-cols-5 gap-2">

@@ -24,7 +24,6 @@ import {
   Briefcase,
   ArrowRight,
   GitCompare,
-  Sparkles,
   ArrowLeft,
   Clock,
   Cpu,
@@ -144,7 +143,6 @@ export const TrackExplorerPage: React.FC = () => {
             )}
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50/90 dark:bg-blue-950/70 border border-blue-200/80 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-xs font-black uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-sparkle-spin" />
               <span>BSIT Academic Pathways</span>
             </div>
 
@@ -163,12 +161,12 @@ export const TrackExplorerPage: React.FC = () => {
           <div className="shrink-0 flex items-center md:items-end justify-end gap-3 self-end md:self-auto">
             <div className="bg-[var(--surface-95)] dark:bg-[#0f172a]/95 backdrop-blur-md border border-blue-200 dark:border-blue-800/70 rounded-2xl p-4 shadow-sm max-w-[240px] relative hidden sm:block">
               <div className="text-xs font-black text-blue-700 dark:text-blue-300 mb-0.5">
-                {activeTrackCode ? `${activeTrackCode} Pathway Guide` : 'Hi there, Explorer!'}
+                {activeTrackCode ? `${activeTrackCode} Pathway Guide` : 'Explore the Three Tracks'}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                 {activeTrackCode
                   ? currentTrack?.luniQuote
-                  : 'Take your time to explore each track before deciding. Every path can lead to an amazing future! ✨'}
+                  : 'Check the core subjects, lab tools, and career paths of each specialization before you decide.'}
               </p>
               <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-[var(--surface-95)] dark:border-l-[#0f172a]" />
             </div>

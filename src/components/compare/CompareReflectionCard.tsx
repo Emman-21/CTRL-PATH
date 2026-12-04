@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { Button } from '../shared/Button';
 import { Card } from '../shared/Card';
 import type { TrackCode } from '../../types';
@@ -27,8 +27,7 @@ export const CompareReflectionCard: React.FC<CompareReflectionCardProps> = ({
 }) => (
   <Card className="border border-[var(--border)] dark:border-slate-800! bg-linear-to-b from-[var(--surface)] to-[var(--surface-raised)] dark:from-[#0f172a] dark:to-[#0d1526] p-4 space-y-3">
     <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-      <div className="text-xs font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+      <div className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
         <span>My Reflection: {code}</span>
       </div>
       {saved && (

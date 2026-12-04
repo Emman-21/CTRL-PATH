@@ -18,7 +18,7 @@ import { STUDENT_STORAGE_KEY } from '../src/utils/achievementStorage';
 test('formatTrackScorecardDisplay returns --% and zero progress when no breakdown exists', () => {
   const empty = formatTrackScorecardDisplay(null);
   assert.equal(empty.percentageText, '--%');
-  assert.equal(empty.rawText, '--/33 pts');
+  assert.equal(empty.rawText, '--/18 pts');
   assert.equal(empty.levelLabel, 'Quiz Not Taken');
   assert.equal(empty.progressValue, 0);
 
@@ -29,7 +29,7 @@ test('formatTrackScorecardDisplay returns --% and zero progress when no breakdow
     level: 'High Alignment',
   });
   assert.equal(scored.percentageText, '82%');
-  assert.equal(scored.rawText, '27/33 pts');
+  assert.equal(scored.rawText, '15/18 pts');
   assert.equal(scored.levelLabel, 'High Alignment');
   assert.equal(scored.progressValue, 82);
 });
@@ -43,7 +43,7 @@ test('ResultsScorecards renders --% across all three tracks and zero gemstone im
 
   const dashMatches = html.match(/--%/g) ?? [];
   assert.equal(dashMatches.length, 3);
-  const rawMatches = html.match(/--\/33 pts/g) ?? [];
+  const rawMatches = html.match(/--\/18 pts/g) ?? [];
   assert.equal(rawMatches.length, 3);
   assert.ok(html.includes('Quiz Not Taken'));
   assert.ok(!html.includes('<img'));
@@ -61,6 +61,9 @@ test('ResultsScorecards renders percentages and dark-mode classes for BA violet 
   assert.ok(html.includes('82%'));
   assert.ok(html.includes('73%'));
   assert.ok(html.includes('61%'));
+  assert.ok(html.includes('15/18 pts'));
+  assert.ok(html.includes('13/18 pts'));
+  assert.ok(html.includes('11/18 pts'));
   assert.ok(html.includes('dark:bg-[#1e1338]'));
   assert.ok(html.includes('dark:border-purple-800/70'));
 });

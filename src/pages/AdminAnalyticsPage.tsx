@@ -16,7 +16,6 @@ import {
   PieChart,
   RefreshCw,
   Search,
-  Sparkles,
   Sun,
   TrendingUp,
   Users,
@@ -367,8 +366,7 @@ export function AdminAnalyticsPage() {
               />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                <Sparkles size={13} />
+              <div className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                 <span className="sm:hidden">CICS Admin Portal</span>
                 <span className="hidden sm:inline">CICS Faculty & Administrator Portal</span>
               </div>
@@ -508,9 +506,8 @@ export function AdminAnalyticsPage() {
 
               {/* Card 3: Top Quiz Recommendation (With Track Logo) */}
               <div className="bg-white/90 dark:bg-[#0f172a]/85 backdrop-blur-md border border-slate-200 dark:border-slate-800/90 rounded-2xl p-5 shadow-lg">
-                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold mb-2.5">
+                <div className="text-slate-500 dark:text-slate-400 text-xs font-bold mb-2.5">
                   <span>TOP QUIZ RECOMMENDATION</span>
-                  <Sparkles size={16} className="text-amber-600 dark:text-amber-400" />
                 </div>
                 <div className="flex items-center gap-3">
                   <TrackLogo code={topRecommended} size={42} />

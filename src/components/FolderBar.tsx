@@ -5,7 +5,6 @@ import {
   FolderOpen,
   LayoutGrid,
   List,
-  Sparkles,
   ArrowRight,
   Filter,
 } from 'lucide-react';
@@ -82,10 +81,9 @@ export const FolderBar: React.FC<FolderBarProps> = ({
           <button
             type="button"
             onClick={handleLoadRequested}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50/80 hover:bg-amber-100/90 text-amber-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50/80 hover:bg-amber-100/90 text-amber-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
             title="Load folder: 1xGXjfT67LBWI2fuw2OIJ6fhqYfcSfixO"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
             <span>Preset Folder</span>
           </button>
         </div>

@@ -26,11 +26,11 @@ export const QUIZ_LEVELS: LevelMeta[] = [
     estimatedTime: '4–6 mins',
     difficulty: 'Easy',
     description:
-      'Evaluate foundational statements across networking concepts, data fundamentals, and IT service workflows.',
+      'Answer 9 quick True or False items covering basic networking, data concepts, and IT service workflows.',
     instructions:
       'Read each statement carefully and determine whether it is Factually Accurate (True) or False. You can revise your choice at any point before submitting the level.',
     luniTip:
-      'Trust your instincts! Remember that questions are evenly drawn across all three tracks to give you an objective reflection of your natural baseline.',
+      'Go with what you already know—each track has 3 questions in this round to check your starting baseline.',
     keyTopics: [
       'Layer 2 Switches vs Layer 3 Routers (NT)',
       'Descriptive vs Predictive Data Models (BA)',

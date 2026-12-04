@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { CheckCircle2, Lock, Clock3, Sparkles } from 'lucide-react';
+import { CheckCircle2, Lock, Clock3 } from 'lucide-react';
 import type { GemstoneAsset } from '../../assets/manifest';
 import type { StudentState } from '../../types';
 import { achievementProgress, CATEGORY_NAMES } from '../../utils/achievementRules';
@@ -86,7 +86,6 @@ export function AchievementMeter({ current, total, label }: { current: number; t
 export function AchievementCard({ gem, state, onSelect }: { gem: GemstoneAsset; state: StudentState; onSelect: () => void }) {
   const progress = achievementProgress(gem, state);
   const Icon = progress.status === 'Unlocked' ? CheckCircle2 : progress.status === 'In Progress' ? Clock3 : Lock;
-  const hasSparkleRarity = gem.rarity === 'Epic' || gem.rarity === 'Legendary';
   return <button type="button" className={`gem-card gem-category-${gem.category} is-rarity-${gem.rarity.toLowerCase()} ${progress.record ? 'is-earned' : ''}`} onClick={onSelect} aria-label={`${gem.name}, ${progress.status}. View details`}>
     <span className="gem-card-status"><Icon size={14} />{progress.record && !progress.record.celebrationAcknowledged ? 'Newly Unlocked' : progress.status}</span>
     <span className="gem-art-stage">
@@ -94,7 +93,6 @@ export function AchievementCard({ gem, state, onSelect }: { gem: GemstoneAsset; 
       <GemstoneImage gem={gem} status={progress.status} />
     </span>
     <span className={`rarity-badge rarity-${gem.rarity.toLowerCase()}`}>
-      {hasSparkleRarity && <Sparkles size={11} aria-hidden="true" />}
       <span>{gem.rarity}</span>
     </span>
     <span className="gem-card-title">{gem.name}</span>

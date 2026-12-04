@@ -16,11 +16,11 @@ interface FiveLevelBreakdownProps {
 }
 
 const SHORT_RADAR_NAMES: Record<number, string> = {
-  1: 'L1 Fundamentals',
-  2: 'L2 Applied',
-  3: 'L3 Terminology',
-  4: 'L4 Processes',
-  5: 'L5 Mastery',
+  1: 'Ch 1 Fundamentals',
+  2: 'Ch 2 Applied',
+  3: 'Ch 3 Terminology',
+  4: 'Ch 4 Processes',
+  5: 'Ch 5 Mastery',
 };
 
 const TRACK_FULL_NAMES: Record<TrackCode, string> = {
@@ -108,7 +108,7 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <h3 className="font-extrabold text-slate-900 dark:text-slate-100 text-base">
-              Five-Level Assessment Breakdown
+              Five-Chapter Assessment Breakdown
             </h3>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -117,14 +117,14 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
         </div>
         {orderedLevels.length > 0 && (
           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-            5-Level Avg: <span className="font-extrabold text-slate-900 dark:text-slate-100">{averagePct}%</span>
+            5-Chapter Avg: <span className="font-extrabold text-slate-900 dark:text-slate-100">{averagePct}%</span>
           </div>
         )}
       </div>
 
       {orderedLevels.length === 0 ? (
         <div className="p-6 rounded-2xl bg-amber-50 dark:bg-[#241c08] border border-amber-200 dark:border-amber-800/60 text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
-          <strong className="block mb-1">Level breakdown unavailable.</strong>
+          <strong className="block mb-1">Chapter breakdown unavailable.</strong>
           This attempt was submitted before detailed answer tracking was introduced. Only track-level scores and the spotlight analysis above are available for this attempt.
         </div>
       ) : (
@@ -136,7 +136,7 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
                 viewBox="0 0 460 300"
                 className="w-full max-w-[380px] h-auto"
                 role="img"
-                aria-label="Five-level assessment performance radar chart"
+                aria-label="Five-chapter assessment performance radar chart"
                 data-testid="five-level-radar"
               >
                 {/* Concentric guide pentagons */}
@@ -238,7 +238,7 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
                       textAnchor={textAnchor}
                       className="text-[11px] font-bold fill-slate-700 dark:fill-slate-200 tabular-nums"
                     >
-                      <tspan>{SHORT_RADAR_NAMES[lvl.level] ?? `Level ${lvl.level}`}</tspan>
+                      <tspan>{SHORT_RADAR_NAMES[lvl.level] ?? `Chapter ${lvl.level}`}</tspan>
                       <tspan
                         x={pos.x}
                         dy="13"
@@ -255,7 +255,7 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
             <div className="space-y-4">
               <div>
                 <div className="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1.5">
-                  Five-Level Pattern Insight
+                  Five-Chapter Pattern Insight
                 </div>
                 <p
                   data-testid="five-level-insight"
@@ -291,13 +291,13 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
             </div>
           </div>
 
-          {/* Fixed CSS Grid Five-Level Rows */}
+          {/* Fixed CSS Grid Five-Chapter Rows */}
           <div>
             <div
               className="hidden xl:grid xl:grid-cols-[260px_minmax(150px,1fr)_136px_142px] xl:gap-3 xl:items-center px-4 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
               aria-hidden="true"
             >
-              <div>Level &amp; Format</div>
+              <div>Chapter &amp; Format</div>
               <div>Score &amp; Mastery Bar</div>
               <div>Track Signals</div>
               <div className="text-right">Action</div>
@@ -315,7 +315,7 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
                     data-testid={`level-row-${lvl.level}`}
                     className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131d33] grid grid-cols-1 md:grid-cols-[240px_1fr] xl:grid-cols-[260px_minmax(150px,1fr)_136px_142px] items-center gap-3"
                   >
-                    {/* Column 1: Level & Format */}
+                    {/* Column 1: Chapter & Format */}
                     <div className="min-w-0">
                       <div className="flex items-start gap-2 mb-1">
                         <span
@@ -367,7 +367,7 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
                         <span
                           title={`Weakest in ${TRACK_FULL_NAMES[lvl.weakestTrack]}`}
                           aria-label={`Weakest in ${TRACK_FULL_NAMES[lvl.weakestTrack]}`}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border font-extrabold whitespace-nowrap bg-amber-50/90 text-amber-800 border-amber-200/90 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70"
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border font-extrabold whitespace-nowrap ${TRACK_CHIP_STYLES[lvl.weakestTrack]}`}
                         >
                           {lvl.weakestTrack}
                         </span>
@@ -375,15 +375,15 @@ export const FiveLevelBreakdown: React.FC<FiveLevelBreakdownProps> = ({
                     </div>
 
                     {/* Column 4: Conditional Review Action */}
-                    <div className="flex md:justify-end xl:justify-end">
+                    <div className="flex min-w-0 md:justify-end xl:justify-end">
                       {needsReview ? (
                         <button
                           type="button"
                           onClick={() => onReviewLevel?.(lvl.level)}
-                          aria-label={`Review this level: ${lvl.name}`}
-                          className="inline-flex items-center justify-center gap-1.5 min-h-11 md:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 dark:bg-orange-950/50 dark:hover:bg-orange-900/60 dark:text-orange-300 dark:border-orange-800/70 transition-colors cursor-pointer"
+                          aria-label={`Review this chapter: ${lvl.name}`}
+                          className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 min-h-11 md:min-h-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 dark:bg-orange-950/50 dark:hover:bg-orange-900/60 dark:text-orange-300 dark:border-orange-800/70 transition-colors cursor-pointer"
                         >
-                          <span>Review this level</span>
+                          <span className="min-w-0 whitespace-normal text-center">Review this chapter</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       ) : (

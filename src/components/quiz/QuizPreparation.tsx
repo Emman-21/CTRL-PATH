@@ -3,7 +3,7 @@ import { Card } from '../shared/Card';
 import { Button } from '../shared/Button';
 import { LuniCharacter } from '../luni/LuniCharacter';
 import { QUIZ_LEVELS } from '../../data/quiz/quizLevels';
-import { Sparkles, ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2 } from 'lucide-react';
 
 export interface QuizPreparationProps {
   levelNumber: number;
@@ -24,8 +24,7 @@ export const QuizPreparation: React.FC<QuizPreparationProps> = ({
 
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-transparent dark:border-blue-800/70 text-xs font-black uppercase tracking-wider mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-sparkle-spin" />
+            <div className="inline-flex px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-transparent dark:border-blue-800/70 text-xs font-black uppercase tracking-wider mb-2">
               <span>Chapter {levelMeta.level} Preparation</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
@@ -68,13 +67,13 @@ export const QuizPreparation: React.FC<QuizPreparationProps> = ({
             </div>
           </div>
 
-          {/* Luni's Tip */}
+          {/* Luni's Preparation Advice */}
           <div className="p-3.5 rounded-2xl bg-linear-to-r from-blue-50/60 to-purple-50/60 dark:from-slate-800/95 dark:via-indigo-950/80 dark:to-slate-900/95 border border-indigo-100 dark:border-indigo-800/60 flex items-start gap-3">
             <div className="shrink-0 mt-0.5">
               <LuniCharacter state="encouraging" size={40} animate={false} showParticles={false} />
             </div>
             <div>
-              <div className="text-xs font-black text-indigo-950 dark:text-indigo-200">Luni's Preparation Advice</div>
+              <div className="text-xs font-black text-indigo-950 dark:text-indigo-200">Luni’s Tip</div>
               <p className="text-xs text-slate-600 dark:text-slate-200 leading-relaxed mt-0.5">{levelMeta.luniTip}</p>
             </div>
           </div>

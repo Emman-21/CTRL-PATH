@@ -7,7 +7,6 @@ import {
   GitCompare,
   Trophy,
   Users,
-  Sparkles,
   X,
   ArrowRight,
   Sun,
