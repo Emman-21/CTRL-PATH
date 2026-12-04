@@ -804,8 +804,8 @@ export const DashboardPage: React.FC = () => {
                       {isQuizCompleted
                         ? 'Assessment Completed'
                         : answeredCount === 0
-                        ? '5-Chapter Affinity Assessment'
-                        : `Chapter ${currentChapterNumber} of ${QUIZ_META_CONSTANTS.totalChapters}`}
+                        ? '5-Level Affinity Assessment'
+                        : `Level ${currentChapterNumber} of ${QUIZ_META_CONSTANTS.totalChapters}`}
                     </h4>
                     <span className="text-xs font-bold text-[var(--text)] dark:text-slate-300 shrink-0">
                       {isQuizCompleted ? '100%' : `${quizPercent}%`}
@@ -814,7 +814,7 @@ export const DashboardPage: React.FC = () => {
 
                   <p className="text-xs text-[var(--text-muted)] dark:text-slate-400 font-medium">
                     {isQuizCompleted
-                      ? `All ${QUIZ_META_CONSTANTS.totalQuestions} questions completed across ${QUIZ_META_CONSTANTS.totalChapters} chapters`
+                      ? `All ${QUIZ_META_CONSTANTS.totalQuestions} questions completed across ${QUIZ_META_CONSTANTS.totalChapters} levels`
                       : `${answeredCount} of ${QUIZ_META_CONSTANTS.totalQuestions} questions answered • ${QUIZ_META_CONSTANTS.estimatedTimeText}`}
                   </p>
 
@@ -828,12 +828,12 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Compact Chapter Tracker (Row of 5 Numbered Chapter Dots) */}
+              {/* Compact Level Tracker (Row of 5 Numbered Level Dots) */}
               <div className="pt-2 border-t border-[var(--border-subtle)] dark:border-slate-800/80">
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)] dark:text-slate-400 mb-1.5 font-medium">
-                  <span>Chapters Progression</span>
+                  <span>Levels Progression</span>
                   <span className="text-[var(--text)] dark:text-slate-300 font-semibold">
-                    {isQuizCompleted ? 'All 5 Chapters Complete' : `Chapter ${currentChapterNumber} of ${QUIZ_META_CONSTANTS.totalChapters}`}
+                    {isQuizCompleted ? 'All 5 Levels Complete' : `Level ${currentChapterNumber} of ${QUIZ_META_CONSTANTS.totalChapters}`}
                   </span>
                 </div>
 
@@ -843,7 +843,7 @@ export const DashboardPage: React.FC = () => {
                     return (
                       <div
                         key={ch.level}
-                        title={`Chapter ${ch.level}: ${ch.answered}/${ch.total} answered`}
+                        title={`Level ${ch.level}: ${ch.answered}/${ch.total} answered`}
                         className={`flex-1 min-w-[50px] p-1.5 rounded-xl border flex flex-col items-center gap-1 transition-all ${
                           ch.isCompleted
                             ? 'bg-[var(--accent-nt-tint)] dark:bg-blue-950/55 border-[var(--accent-nt-border)] dark:border-blue-800/70 text-[var(--accent-nt-text)] dark:text-blue-200'
@@ -930,7 +930,7 @@ export const DashboardPage: React.FC = () => {
                     <span>
                       {answeredCount === 0
                         ? 'Start Assessment'
-                        : `Resume Chapter ${currentChapterNumber}`}
+                        : `Resume Level ${currentChapterNumber}`}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>

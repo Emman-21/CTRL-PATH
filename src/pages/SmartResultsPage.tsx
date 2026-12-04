@@ -319,7 +319,7 @@ export const SmartResultsPage: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5">
               <h3 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                Ready for the Next Chapter?
+                Ready for the Next Level?
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
                 Compare your top tracks side-by-side in Path Compare to inspect curriculum subjects,

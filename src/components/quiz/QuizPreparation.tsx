@@ -25,7 +25,7 @@ export const QuizPreparation: React.FC<QuizPreparationProps> = ({
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <div className="inline-flex px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-transparent dark:border-blue-800/70 text-xs font-black uppercase tracking-wider mb-2">
-              <span>Chapter {levelMeta.level} Preparation</span>
+              <span>Level {levelMeta.level} Preparation</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
               {levelMeta.name}
@@ -55,7 +55,7 @@ export const QuizPreparation: React.FC<QuizPreparationProps> = ({
           {/* Topics Covered */}
           <div>
             <div className="font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-2">
-              Key Topic Areas in this Chapter:
+              Key Topic Areas in this Level:
             </div>
             <div className="space-y-1.5">
               {levelMeta.keyTopics.map((topic, idx) => (
@@ -73,7 +73,7 @@ export const QuizPreparation: React.FC<QuizPreparationProps> = ({
               <LuniCharacter state="encouraging" size={40} animate={false} showParticles={false} />
             </div>
             <div>
-              <div className="text-xs font-black text-indigo-950 dark:text-indigo-200">Luni’s Tip</div>
+              <div className="text-xs font-black text-indigo-950 dark:text-indigo-200">Luni’s Preparation Advice</div>
               <p className="text-xs text-slate-600 dark:text-slate-200 leading-relaxed mt-0.5">{levelMeta.luniTip}</p>
             </div>
           </div>
@@ -87,7 +87,7 @@ export const QuizPreparation: React.FC<QuizPreparationProps> = ({
             icon={<ArrowRight className="w-4 h-4" />}
             iconPosition="right"
           >
-            Start Chapter {levelMeta.level} Questions
+            Start Level {levelMeta.level} Questions
           </Button>
         </div>
       </Card>

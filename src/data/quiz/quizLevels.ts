@@ -17,7 +17,7 @@ export interface LevelMeta {
 export const QUIZ_LEVELS: LevelMeta[] = [
   {
     level: 1,
-    name: 'Chapter I: Foundations of Knowledge',
+    name: 'Level 1: Foundations of Knowledge',
     typeTitle: 'True or False',
     questionCount: 9,
     ntCount: 3,
@@ -39,7 +39,7 @@ export const QUIZ_LEVELS: LevelMeta[] = [
   },
   {
     level: 2,
-    name: 'Chapter II: Applied Concepts',
+    name: 'Level 2: Applied Concepts',
     typeTitle: 'Multiple Choice',
     questionCount: 18,
     ntCount: 6,
@@ -61,7 +61,7 @@ export const QUIZ_LEVELS: LevelMeta[] = [
   },
   {
     level: 3,
-    name: 'Chapter III: Relational Connections',
+    name: 'Level 3: Relational Connections',
     typeTitle: 'Matching Type',
     questionCount: 21,
     ntCount: 7,
@@ -83,7 +83,7 @@ export const QUIZ_LEVELS: LevelMeta[] = [
   },
   {
     level: 4,
-    name: 'Chapter IV: Processes & Procedures',
+    name: 'Level 4: Processes & Procedures',
     typeTitle: 'Sequencing / Ordering',
     questionCount: 24,
     ntCount: 8,
@@ -105,7 +105,7 @@ export const QUIZ_LEVELS: LevelMeta[] = [
   },
   {
     level: 5,
-    name: 'Chapter V: Mastery & Identification',
+    name: 'Level 5: Mastery & Identification',
     typeTitle: 'Identification & Enumeration',
     questionCount: 27,
     ntCount: 9,

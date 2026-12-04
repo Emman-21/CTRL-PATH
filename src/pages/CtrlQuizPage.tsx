@@ -436,7 +436,7 @@ export const CtrlQuizPage: React.FC = () => {
               )}
               <div>
                 <div className="text-[11px] font-black uppercase text-indigo-600 dark:text-indigo-300 tracking-wider">
-                  Chapter {currentLevelNum}: {currentLevelMeta.typeTitle}
+                  Level {currentLevelNum}: {currentLevelMeta.typeTitle}
                 </div>
                 <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 mt-0.5">
                   Question {currentQIndex + 1} of {currentLevelQuestionIds.length}
@@ -505,7 +505,7 @@ export const CtrlQuizPage: React.FC = () => {
               }}
               className="w-full md:w-auto min-w-0 max-w-full flex items-center flex-nowrap overflow-x-auto touch-pan-x select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-2 md:gap-1.5 py-1 px-1"
               role="navigation"
-              aria-label={`Chapter ${currentLevelNum} question selector`}
+              aria-label={`Level ${currentLevelNum} question selector`}
             >
               {currentLevelQuestionIds.map((qId, qIdx) => {
                 const qObj = quizQuestionsById.get(qId);
@@ -561,7 +561,7 @@ export const CtrlQuizPage: React.FC = () => {
                 <div className="flex items-center gap-2 text-blue-800 dark:text-blue-200 font-semibold">
                   <AlertCircle className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" />
                   <span>
-                    Answer all questions in Chapter {currentLevelNum} before proceeding ({unansweredIndices.length} remaining).
+                    Answer all questions in Level {currentLevelNum} before proceeding ({unansweredIndices.length} remaining).
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 md:gap-1">
@@ -613,7 +613,7 @@ export const CtrlQuizPage: React.FC = () => {
                   {isLastQuestionInChapter
                     ? currentLevelNum === 5
                       ? 'Submit Assessment'
-                      : `Complete Chapter ${currentLevelNum}`
+                      : `Complete Level ${currentLevelNum}`
                     : 'Next Question'}
                 </Button>
               </div>

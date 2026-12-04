@@ -109,7 +109,7 @@ export const ROUTE_DIALOGUES: Record<string, LuniDialogueItem> = {
     state: 'encouraging',
     particle: 'stars',
     quickActions: [
-      { label: 'Start Chapter 1', route: '/quiz', iconName: 'quiz', variant: 'primary' },
+      { label: 'Start Level 1', route: '/quiz', iconName: 'quiz', variant: 'primary' },
       { label: 'Review Tracks First', route: '/tracks', iconName: 'book', variant: 'secondary' },
     ],
   },

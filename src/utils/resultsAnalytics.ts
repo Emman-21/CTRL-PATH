@@ -309,11 +309,11 @@ export function analyzeQuizAttempt(attempt: QuizAttempt): DetailedResultsAnalysi
   const isTie = tiedTracks.length > 1;
 
   const levelNames: Record<number, { name: string; type: string }> = {
-    1: { name: 'Chapter 1: Core Fundamentals', type: 'True / False' },
-    2: { name: 'Chapter 2: Applied Scenarios', type: 'Multiple Choice' },
-    3: { name: 'Chapter 3: Terminology & Tools', type: 'Matching Pairs' },
-    4: { name: 'Chapter 4: Operational Processes', type: 'Sequencing Steps' },
-    5: { name: 'Chapter 5: Domain Technical Mastery', type: 'Identification & Enumeration' },
+    1: { name: 'Level 1: Core Fundamentals', type: 'True / False' },
+    2: { name: 'Level 2: Applied Scenarios', type: 'Multiple Choice' },
+    3: { name: 'Level 3: Terminology & Tools', type: 'Matching Pairs' },
+    4: { name: 'Level 4: Operational Processes', type: 'Sequencing Steps' },
+    5: { name: 'Level 5: Domain Technical Mastery', type: 'Identification & Enumeration' },
   };
 
   // Determine per-question evaluation strategy:

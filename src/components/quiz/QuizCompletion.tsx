@@ -50,7 +50,7 @@ export const QuizCompletion: React.FC<QuizCompletionProps> = ({
         </h2>
 
         <p className="relative z-10 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed mb-6">
-          You've completed all 5 Chapters of the CTRL Quiz. Your answers have been objectively scored across
+          You've completed all 5 Levels of the CTRL Quiz. Your answers have been objectively scored across
           Networking Technology, Business Analytics, and Service Management.
         </p>
 

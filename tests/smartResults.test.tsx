@@ -126,7 +126,7 @@ test('ResultsAnswerReview includes dark mode styling for filter tabs and incorre
   assert.ok(html.includes('dark:border-amber-800/50'));
 });
 
-test('SmartResultsPage Ready for the Next Chapter card styles cleanly for Light Mode while keeping Dark Mode overrides', () => {
+test('SmartResultsPage Ready for the Next Level card styles cleanly for Light Mode while keeping Dark Mode overrides', () => {
   const previousStorage = (globalThis as { localStorage?: Storage }).localStorage;
   const store = new Map<string, string>();
   store.set(
@@ -167,7 +167,7 @@ test('SmartResultsPage Ready for the Next Chapter card styles cleanly for Light 
       </MemoryRouter>,
     );
 
-    assert.ok(html.includes('Ready for the Next Chapter?'));
+    assert.ok(html.includes('Ready for the Next Level?'));
     assert.ok(html.includes('from-blue-50 via-indigo-50/90 to-violet-50'));
     assert.ok(html.includes('dark:from-slate-900 dark:via-[#111b36] dark:to-indigo-950'));
     assert.ok(html.includes('bg-[var(--surface)]! hover:bg-blue-50/80! text-slate-800!'));

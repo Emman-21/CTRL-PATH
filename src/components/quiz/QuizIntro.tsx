@@ -34,7 +34,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           <LuniCharacter state="excited" size={104} animate glow motionOverride="slow-jump" />
         </div>
 
-        {/* Chapter Header Pill */}
+        {/* Level Header Pill */}
         <div className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-300 text-xs font-black uppercase tracking-wider mb-2">
           <span>Interactive BSIT Learning Adventure</span>
         </div>
@@ -81,10 +81,10 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           </div>
         </div>
 
-        {/* 5-Chapter Journey Preview */}
+        {/* 5-Level Journey Preview */}
         <div className="relative z-10 mt-8 text-left">
           <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3 flex items-center justify-between">
-            <span>Five Progressive Chapters:</span>
+            <span>Five Progressive Levels:</span>
             <span className="text-[11px] text-slate-400">99 Total Questions</span>
           </div>
 
@@ -97,7 +97,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400">
-                      Chapter {lvl.level}
+                      Level {lvl.level}
                     </span>
                     <span className="text-[10px] font-semibold text-slate-400">{lvl.difficulty}</span>
                   </div>
@@ -148,7 +148,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
                 iconPosition="right"
                 className="w-full sm:w-auto"
               >
-                Begin Assessment (Chapter 1)
+                Begin Assessment (Level 1)
               </Button>
             )}
           </div>

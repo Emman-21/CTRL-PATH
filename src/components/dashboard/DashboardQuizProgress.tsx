@@ -41,7 +41,7 @@ export const DashboardQuizProgress: React.FC<DashboardQuizProgressProps> = ({
         <div className="flex-1 space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="font-black text-slate-900 dark:text-slate-100 text-sm">
-              {activeQuiz ? `Chapter ${activeQuiz.currentLevel}: saved assessment` : 'No active assessment'}
+              {activeQuiz ? `Level ${activeQuiz.currentLevel}: saved assessment` : 'No active assessment'}
             </div>
             <span className="text-xs font-bold text-blue-700 dark:text-blue-400">{quizPercent}%</span>
           </div>
